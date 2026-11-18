@@ -953,29 +953,34 @@ async function ocrInvoice(file){
   return result.data.text||'';
 }
 function parseInvoiceRows(text){
-   const lines=String(text||'').replace(/\r/g,'\n').split(/\n+/).map(x=>x.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-   const out=[];
-   const stop=/\b(SUB\s*TOTAL|NET\s*TOTAL|FREIGHT|PREV\.?\s*BALANCE|CURR\.?\s*BALANCE|GRAND\s*TOTAL|TOTAL\s*QTY)\b/i;
-   const qre=/(\d+(?:[.,]\d+)?)\s*(?:[-–—]\s*)?((?:CART(?:O|0)?N?S?|CARTONS?|CR?TN?S?|C?TN?S?|CRTN|BORA|BOX(?:ES)?|PKT|PCS|PC))\b/i;
-   const starts=[];
-   for(let i=0;i<lines.length;i++) if(/^\s*\d{1,3}\s+/.test(lines[i])&&!stop.test(lines[i])) starts.push(i);
-   for(let n=0;n<starts.length;n++){
-     const from=starts[n],to=starts[n+1]??lines.length;
-     const block=lines.slice(from,to).filter(x=>!stop.test(x)).join(' ');
-     const head=block.match(/^\s*(\d{1,3})\s+([\s\S]+)$/);
-     if(!head)continue;
-     const rest=head[2],qm=qre.exec(rest);
-     if(!qm)continue;
-     const name=rest.slice(0,qm.index).replace(/[\s,;:.-]+$/,'').trim();
-     const qty=Number(qm[1].replace(',','.'));
-     const tail=rest.slice(qm.index+qm[0].length);
-     const nums=(tail.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/g)||[]).map(x=>Number(x.replace(/,/g,''))).filter(Number.isFinite);
-     if(!name||!Number.isFinite(qty)||qty<0||!nums.length)continue;
-     const amount=nums[nums.length-1];
-     if(!Number.isFinite(amount)||amount<0)continue;
-     out.push({row:Number(head[1]),name:name.replace(/\s+/g,' ').trim(),ctn:qty,unit:qm[2],invoiceRate:nums.length>1?nums[0]:null,invoiceAmount:amount,matchKey:'',customName:name,confidence:0});
-   }
-   return out.filter((r,i,a)=>a.findIndex(x=>x.row===r.row&&keyOf(x.name)===keyOf(r.name))===i);
+  const raw=String(text||'').replace(/\r/g,'\n').split(/\n+/).map(s=>s.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out=[];
+  const ignored=/\b(CUSTOMER|INVOICE|DATE|SHAKIR|TRADERS|SUB\s*TOTAL|NET\s*TOTAL|FREIGHT|PREV\.?\s*BALANCE|CURR\.?\s*BALANCE|QAID|PAID|ORDER\s*BY)\b/i;
+  // CamScanner OCR often drops the row number and reads CARTON as CARTO / CRTN / RTO / Crin.
+  // Therefore detect the quantity + dash + unit marker, not a required row-number prefix.
+  const qtyUnit=/(\d{1,4}(?:[.,]\d+)?)\s*[-–—]\s*([A-Za-z0-9.]{1,12})\s+/i;
+  let seq=0;
+  for(let i=0;i<raw.length;i++){
+    let line=raw[i];
+    if(ignored.test(line))continue;
+    const lead=line.match(/^\s*(\d{1,3})\s+(.+)$/);
+    let explicitRow=null;
+    if(lead){explicitRow=Number(lead[1]);line=lead[2]}
+    const m=qtyUnit.exec(line);
+    if(!m)continue;
+    const name=line.slice(0,m.index).replace(/[\s,;:.-]+$/,'').trim();
+    const qty=Number(m[1].replace(',','.'));
+    const tail=line.slice(m.index+m[0].length);
+    const nums=(tail.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/g)||[])
+      .map(v=>Number(v.replace(/,/g,''))).filter(Number.isFinite);
+    if(!name||!Number.isFinite(qty)||qty<0||!nums.length)continue;
+    // Invoice line amount is the final numeric field on the row.
+    const amount=nums[nums.length-1];
+    if(!Number.isFinite(amount)||amount<0)continue;
+    seq++;
+    out.push({row:explicitRow||seq,name:name.replace(/\s+/g,' ').trim(),ctn:qty,unit:m[2],invoiceRate:nums.length>1?nums[0]:null,invoiceAmount:amount,matchKey:'',customName:name,confidence:0});
+  }
+  return out.filter((r,i,a)=>a.findIndex(x=>x.row===r.row&&keyOf(x.name)===keyOf(r.name))===i);
 }
 function stockReportMatch(name){if(!report||!Array.isArray(report.rows))return null;let best=null;for(const row of report.rows){if(!row||!row.name)continue;const score=keyOf(row.name)===keyOf(name)?1:dice(name,row.name);if(!best||score>best.score)best={row,score}}return best&&best.score>=.55?best:null}
 const INVOICE_ALIASES=[
@@ -1023,7 +1028,7 @@ function renderInvoiceReview(){
   invReview.hidden=false;
 }
 $('#invoiceRows').addEventListener('change',e=>{const i=+e.target.dataset.i;if(!Number.isInteger(i)||!invoiceDraft[i])return;if(e.target.classList.contains('invMatch')){invoiceDraft[i].matchKey=e.target.value;delete invoiceDraft[i].mode}else if(e.target.classList.contains('invMode'))invoiceDraft[i].mode=e.target.value;else if(e.target.classList.contains('invQty'))invoiceDraft[i].ctn=Math.max(0,+e.target.value||0);renderInvoiceReview()});
-async function processInvoice(file){if(!/\.pdf$/i.test(file.name)&&!/^image\//.test(file.type)){toast('Please upload a PDF, JPG or PNG invoice');return}invReview.hidden=false;$('#invoiceStatus').textContent='Reading invoice…';$('#invoiceRows').innerHTML='';$('#invoiceTotals').textContent='Please wait';$('#invoiceImport').disabled=true;try{let text='';if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))text=await pdfInvoiceText(file);else text='';let rows=parseInvoiceRows(text);if(!rows.length){$('#invoiceStatus').textContent='Using image OCR…';text=await ocrInvoice(file);rows=parseInvoiceRows(text)}if(!rows.length)throw new Error('No product rows could be read. Try a clearer PDF or image.');invoiceDraft=rows.map(r=>{const hit=suggestInvoiceMatch(r.name);return{...r,matchKey:hit.key,confidence:hit.score}});renderInvoiceReview();toast(`${rows.length} product rows read — verify pieces and amount differences`)}catch(e){$('#invoiceStatus').textContent='Invoice could not be read';$('#invoiceTotals').textContent=e.message||'Check internet connection and try again';$('#invoiceRows').innerHTML='';$('#invoiceImport').disabled=true;toast('Invoice reading failed — '+(e.message||'try a clearer file'))}}
+async function processInvoice(file){if(!/\.pdf$/i.test(file.name)&&!/^image\//.test(file.type)){toast('Please upload a PDF, JPG or PNG invoice');return}invReview.hidden=false;$('#invoiceStatus').textContent='Reading invoice…';$('#invoiceRows').innerHTML='';$('#invoiceTotals').textContent='Please wait';$('#invoiceImport').disabled=true;try{let text='';if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))text=await pdfInvoiceText(file);else text='';let rows=parseInvoiceRows(text);if(!rows.length){$('#invoiceStatus').textContent='Using image OCR…';text=await ocrInvoice(file);rows=parseInvoiceRows(text)}if(!rows.length)throw new Error('OCR completed but no invoice rows matched. This version now detects rows without printed row numbers and tolerates misread carton labels.');invoiceDraft=rows.map(r=>{const hit=suggestInvoiceMatch(r.name);return{...r,matchKey:hit.key,confidence:hit.score}});renderInvoiceReview();toast(`${rows.length} product rows read — verify pieces and amount differences`)}catch(e){$('#invoiceStatus').textContent='Invoice could not be read';$('#invoiceTotals').textContent=e.message||'Check internet connection and try again';$('#invoiceRows').innerHTML='';$('#invoiceImport').disabled=true;toast('Invoice reading failed — '+(e.message||'try a clearer file'))}}
 $('#invoiceCancel').onclick=()=>{invoiceDraft=[];invReview.hidden=true};
 $('#invoiceImport').onclick=()=>{if(!invoiceDraft.length)return;let added=0;invoiceDraft.forEach(r=>{const qty=Math.max(0,+r.ctn||0);if(!qty)return;const key=r.matchKey;const existing=calc.lines.find(l=>l.k===key);if(existing)existing.ctn=(+existing.ctn||0)+qty;else calc.lines.push({k:key,ctn:qty,loose:0,mode:invoiceMode(r,master[key])});if(existing)existing.mode=invoiceMode(r,master[key]);added++});if(!added){toast('No valid carton quantities to import');return}calc.date=calc.date||today();saveCalc();renderCalc();invoiceDraft=[];invReview.hidden=true;toast(`${added} verified invoice rows imported into Calculator only`)};
 
