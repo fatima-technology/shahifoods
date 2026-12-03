@@ -299,6 +299,101 @@ table.ph-off .ph{opacity:.35}
   .sheet-foot{padding:12mm 0 0}
   .logo-box.empty{display:none}
 }
+
+/* ===== v3.7: report dropdown, settings sections, logo manual adjust ===== */
+.navwrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.report-dd{position:relative}
+.dd-btn{display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:var(--on-accent);border:0;padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:800;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.dd-btn .dd-lbl{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.85;font-weight:800}
+.dd-btn svg{width:16px;height:16px;transition:transform .15s}
+.report-dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 22px 44px -14px rgba(0,0,0,.45);padding:6px;z-index:30}
+.dd-menu .dd-head{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:7px 10px 4px}
+.dd-item{display:flex!important;width:100%;align-items:center;gap:9px;background:none;border:0;padding:10px;border-radius:8px;cursor:pointer;color:var(--ink)!important;opacity:1!important;font-weight:700;text-align:left}
+.dd-item:hover{background:var(--surface-2)}
+.dd-item[aria-selected="true"]{background:var(--accent-soft);color:var(--accent-ink)!important}
+.dd-item small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.settings-tab{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:0;padding:9px 14px;border-radius:9px;cursor:pointer;color:var(--head-fg);opacity:.85;font-weight:700}
+.settings-tab[aria-selected="true"]{background:#fff;color:#141216;opacity:1}
+.settings-tab svg{width:16px;height:16px}
+@media (max-width:520px){.dd-menu{right:auto;left:0}}
+/* settings sections */
+.set-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.set-chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-weight:800;font-size:12.5px;cursor:pointer}
+.set-chip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.set-list{display:flex;flex-direction:column;gap:14px}
+details.set-sec{padding:0;overflow:hidden}
+.set-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 20px;font-size:16px;font-weight:800;background:var(--surface-2);border-bottom:1px solid var(--line);user-select:none}
+.set-sum::-webkit-details-marker{display:none}
+.set-sum .no{background:var(--accent);color:#fff;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:13px;font-family:var(--f-mono);flex:none}
+.set-sum small{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700;text-align:right}
+.set-sum .chev{transition:transform .15s;color:var(--muted);font-weight:900}
+details.set-sec:not([open]) .set-sum{border-bottom:0}
+details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
+.set-body{padding:16px 20px 20px}
+.set-body>h3:first-child{margin-top:0}
+/* logo manual adjust */
+.adj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:12px}
+.adj-box{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.adj-box label{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.adj-box label output{font-family:var(--f-mono);color:var(--ink);font-size:13px}
+.adj-row{display:flex;gap:8px;align-items:center}
+.adj-row input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
+.adj-row input[type=number]{width:74px}
+.nudge{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+@media print{.set-nav{display:none!important}details.set-sec{display:none!important}}
+
+/* ===== v3.8: FT UI Pack se chuni hui polish (sirf screen — print bilkul untouched) ===== */
+@media screen{
+  html{scroll-behavior:smooth}
+  ::selection{background:var(--accent);color:#fff}
+  .btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+  .btn:active{transform:translateY(0) scale(.98);box-shadow:none}
+  .dd-btn{transition:transform .18s ease,box-shadow .18s ease}
+  .dd-btn:hover{transform:translateY(-1px)}
+  .dd-btn:active{transform:scale(.98)}
+  .dd-menu{animation:sfDd .18s ease}
+  @keyframes sfDd{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+  .card{transition:box-shadow .25s ease}
+  details.set-sec:hover{box-shadow:0 12px 28px -14px rgba(0,0,0,.28)}
+  .set-chip{transition:all .18s ease}
+  .set-chip:hover{transform:translateY(-1px)}
+  .tile{transition:transform .22s ease,box-shadow .22s ease}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px rgba(0,0,0,.35)}
+  .fontopt{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .fontopt:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(0,0,0,.35)}
+  .thumb{transition:transform .18s ease,border-color .18s ease}
+  .thumb:hover{transform:scale(1.05)}
+  .pk:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent);outline:none}
+  .upload{transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+  .upload:hover{box-shadow:0 10px 24px -14px rgba(0,0,0,.3)}
+  .live .linkish,.linkish{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .3s ease}
+  .live .linkish:hover,.linkish:hover{background-size:100% 2px}
+  /* toast: FT style — safed card, laal left border, pop animation */
+  .toast{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);box-shadow:0 16px 34px -12px rgba(0,0,0,.4);border-radius:10px}
+  .toast.show{animation:sfPop .3s ease}
+  @keyframes sfPop{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  /* patlay khoobsurat scrollbars */
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 55%,var(--line)) transparent}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:99px}
+  ::-webkit-scrollbar-track{background:transparent}
+  /* theme toggle + back-to-top */
+  .theme-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--head-fg);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:700}
+  .theme-btn:hover{border-color:rgba(255,255,255,.45)}
+  #sfTopBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--accent),#8f0d15);box-shadow:0 14px 28px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s ease}
+  #sfTopBtn.show{opacity:1;pointer-events:auto;transform:none}
+  #sfTopBtn:hover{transform:translateY(-3px)}
+  /* mobile: bare tap targets + input zoom rokne ke liye 16px (UI/UX Pro Max checklist) */
+  @media (max-width:600px){
+    .inp,select.inp,.field input,.field select{font-size:16px}
+    .btn{min-height:40px}
+    .dd-btn,.settings-tab,.theme-btn{min-height:44px}
+    .set-chip{min-height:38px}
+  }
+}
+@media print{#sfTopBtn,.theme-btn{display:none!important}}
 </style>
 </head>
 <body>
@@ -308,15 +403,22 @@ table.ph-off .ph{opacity:.35}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v3.6</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v3.8</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-rl" aria-selected="true" data-tab="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/></svg><span>Rate List</span></button>
-      <button class="tab" role="tab" id="tab-cc" aria-selected="false" data-tab="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg><span>Calculator</span></button>
-      <button class="tab" role="tab" id="tab-sr" aria-selected="false" data-tab="sr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Stock Report</span></button>
-      <button class="tab" role="tab" id="tab-st" aria-selected="false" data-tab="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
-    </nav>
+    <div class="navwrap">
+      <div class="report-dd" id="reportDD">
+        <button class="dd-btn" id="reportBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dd-lbl">Report</span><span id="reportBtnTxt">Rate List</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dd-menu" id="reportMenu" hidden role="menu">
+          <div class="dd-head">Kis cheez ki report chahiye?</div>
+          <button class="tab dd-item" role="tab" id="tab-rl" aria-selected="true" data-tab="rl"><span>Rate List<small>Carton / piece rates ki list</small></span></button>
+          <button class="tab dd-item" role="tab" id="tab-cc" aria-selected="false" data-tab="cc"><span>Calculator<small>Cartons ko pieces mein badlein</small></span></button>
+          <button class="tab dd-item" role="tab" id="tab-sr" aria-selected="false" data-tab="sr"><span>Stock Report<small>Stock ko carton-wise report</small></span></button>
+        </div>
+      </div>
+      <button class="tab settings-tab" role="tab" id="tab-st" aria-selected="false" data-tab="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+      <button class="theme-btn" id="themeBtn" type="button" title="Dark / Light mode"><span id="themeIco">☾</span><span id="themeTxt">Dark</span></button>
+    </div>
   </div>
 </header>
 
@@ -490,37 +592,70 @@ table.ph-off .ph{opacity:.35}
 
 <!-- ================= SETTINGS ================= -->
 <section class="panel" id="p-st" hidden>
-  <div class="grid2">
-    <div class="card">
-      <h3>Your logo</h3><p class="hint">Your own business logo (PNG or JPG). Printed top-left on every report and PDF.</p>
+  <div class="set-nav" aria-label="Settings sections">
+    <button type="button" class="set-chip" data-sec="sec-logo">1 · Your Logo</button>
+    <button type="button" class="set-chip" data-sec="sec-logoadj">2 · Logo Manual Adjust</button>
+    <button type="button" class="set-chip" data-sec="sec-pc">3 · Product Company</button>
+    <button type="button" class="set-chip" data-sec="sec-details">4 · Rate List Details</button>
+    <button type="button" class="set-chip" data-sec="sec-packing">5 · Category Packing</button>
+    <button type="button" class="set-chip" data-sec="sec-font">6 · Heading Font</button>
+    <button type="button" class="set-chip" data-sec="sec-backup">7 · Backup</button>
+    <button type="button" class="set-chip" data-sec="cloudCard">8 · Cloud Sync</button>
+  </div>
+  <div class="set-list">
+    <details class="card set-sec" id="sec-logo" open><summary class="set-sum"><span class="no">1</span>Your Logo<small>Apna business logo</small><span class="chev">▾</span></summary><div class="set-body"><p class="hint">Your own business logo (PNG or JPG). Printed top-left on every report and PDF.</p>
       <div class="logo-edit"><div class="logo-box" id="bLogoPrev"></div>
         <div class="row"><button class="btn primary" id="logoPick">Choose logo</button><button class="btn" id="logoDel">Remove</button><input type="file" id="logoFile" accept="image/*" hidden></div></div>
-    </div>
-    <div class="card">
-      <h3>Product company</h3><p class="hint">Whose cartons this rate list is for — e.g. the snacks or drinks company. Its name and logo print on the rate list and the PDF.</p>
+    </div></details>
+    <details class="card set-sec" id="sec-logoadj" open><summary class="set-sum"><span class="no">2</span>Logo Manual Adjust<small>Slider / number se exact jagah aur size</small><span class="chev">▾</span></summary><div class="set-body">
+      <p class="hint" style="margin-bottom:4px">Drag ke ilawa ab logo ko <b>manually</b> bhi adjust kar sakte hain — pehle cheez chunein, phir neeche slider ya number se us ki <b>Left–Right (X)</b>, <b>Upar–Neeche (Y)</b> aur <b>Size</b> set karein. Change usi waqt har report (Rate List, Calculator, Stock Report) ke header par nazar aayega. Aakhir mein <b>Save settings</b> dabana na bhoolein.</p>
+      <label class="f" for="adjItem" style="margin-top:6px">Kaunsi cheez adjust karni hai?</label>
+      <select class="inp" id="adjItem">
+        <option value="logo">Your Logo (apna logo)</option>
+        <option value="pclogo">Company Logo (product company ka logo)</option>
+        <option value="name">Your Name (apni company ka naam)</option>
+        <option value="pcname">Company Name</option>
+        <option value="date">Date</option>
+      </select>
+      <div class="adj-grid">
+        <div class="adj-box"><label>Left – Right (X) <output id="adjXo">0%</output></label><div class="adj-row"><input type="range" id="adjX" min="0" max="95" step="0.5" value="0"><input class="inp" type="number" id="adjXn" min="0" max="95" step="0.5" value="0"></div></div>
+        <div class="adj-box"><label>Upar – Neeche (Y) <output id="adjYo">0%</output></label><div class="adj-row"><input type="range" id="adjY" min="0" max="95" step="0.5" value="0"><input class="inp" type="number" id="adjYn" min="0" max="95" step="0.5" value="0"></div></div>
+        <div class="adj-box"><label>Size <output id="adjSo">100%</output></label><div class="adj-row"><input type="range" id="adjS" min="40" max="300" step="5" value="100"><input class="inp" type="number" id="adjSn" min="40" max="300" step="5" value="100"></div></div>
+      </div>
+      <div class="nudge">
+        <button class="btn sm" type="button" data-nudge="-1,0">← Left</button>
+        <button class="btn sm" type="button" data-nudge="1,0">Right →</button>
+        <button class="btn sm" type="button" data-nudge="0,-1">↑ Up</button>
+        <button class="btn sm" type="button" data-nudge="0,1">↓ Down</button>
+        <button class="btn sm" type="button" data-nudge="0,0,-5">− Size</button>
+        <button class="btn sm" type="button" data-nudge="0,0,5">+ Size</button>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn sm" type="button" id="adjResetOne">Reset this item</button>
+        <button class="btn sm" type="button" id="adjResetAll">Reset all</button>
+        <button class="btn sm red" type="button" id="adjSave">Save layout now</button>
+      </div>
+    </div></details>
+    <details class="card set-sec" id="sec-pc"><summary class="set-sum"><span class="no">3</span>Product Company<small>Company naam + logo</small><span class="chev">▾</span></summary><div class="set-body"><p class="hint">Whose cartons this rate list is for — e.g. the snacks or drinks company. Its name and logo print on the rate list and the PDF.</p>
       <div class="logo-edit"><div class="logo-box" id="pcLogoPrev"></div>
         <div style="flex:1;min-width:200px"><label class="f" for="bPcName" style="margin-top:0">Company name</label><input class="inp" id="bPcName" placeholder="e.g. Kolson / Coca-Cola">
         <div class="row" style="margin-top:10px"><button class="btn primary" id="pcLogoPick">Choose logo</button><button class="btn" id="pcLogoDel">Remove</button><input type="file" id="pcLogoFile" accept="image/*" hidden></div></div></div>
-    </div>
-    <div class="card">
-      <h3>Rate list details</h3>
+    </div></details>
+    <details class="card set-sec" id="sec-details"><summary class="set-sum"><span class="no">4</span>Rate List Details<small>Naam, address, title, footer</small><span class="chev">▾</span></summary><div class="set-body">
       <label class="f" for="bCo">Your business name</label><input class="inp" id="bCo" placeholder="e.g. Al Qadir Traders">
       <label class="f" for="bSub">Second line (address, phone)</label><input class="inp" id="bSub" placeholder="e.g. Main Bazar · 0300-0000000">
       <label class="f" for="bTitle">List title</label><input class="inp" id="bTitle" placeholder="Rate List">
       <label class="f" for="bFoot">Footer note</label><input class="inp" id="bFoot" placeholder="e.g. Rates subject to change">
-    </div>
-    <div class="card">
-      <h3>Packing for a whole category</h3><p class="hint">Sets this packing on every product in the category that has none yet.</p>
+    </div></details>
+    <details class="card set-sec" id="sec-packing"><summary class="set-sum"><span class="no">5</span>Packing for a Whole Category<small>Poori category ki packing aik sath</small><span class="chev">▾</span></summary><div class="set-body"><p class="hint">Sets this packing on every product in the category that has none yet.</p>
       <div class="row"><select class="inp" id="bCat" style="flex:1;min-width:150px"></select><input class="inp short" id="bPk" type="number" min="1" placeholder="pcs/ctn"><button class="btn primary" id="bApply">Apply</button></div>
-    </div>
-    <div class="card">
-      <h3>Backup</h3><p class="hint">Your list, packing and photos are saved in this browser only. Keep a backup to move them to another phone or laptop.</p>
+    </div></details>
+    <details class="card set-sec" id="sec-backup"><summary class="set-sum"><span class="no">7</span>Backup<small>Download / copy / restore</small><span class="chev">▾</span></summary><div class="set-body"><p class="hint">Your list, packing and photos are saved in this browser only. Keep a backup to move them to another phone or laptop.</p>
       <div class="row"><button class="btn" id="dlBk" data-top>Download backup</button><button class="btn" id="copyBk">Copy backup</button><button class="btn" id="impBk">Restore from file</button><input type="file" id="impFile" accept=".json,.txt" hidden></div>
       <textarea class="inp" id="pasteBk" rows="2" placeholder="Or paste a copied backup here…" style="margin-top:10px;font-family:var(--f-mono);font-size:12px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn sm" id="pasteApply">Restore pasted backup</button></div>
-    </div>
+    </div></details>
   </div>
-  <div class="card" style="margin-top:16px">
+  <details class="card set-sec" id="sec-font"><summary class="set-sum"><span class="no">6</span>Heading Font<small>Naam aur title ka font</small><span class="chev">▾</span></summary><div class="set-body">
     <h3>Heading font</h3><p class="hint">All Google fonts. Used for the company names and titles on screen, in print and in the PDF. Current: <b id="fontCur"></b></p>
     <div class="fontbar">
       <div class="field search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fontQ" placeholder="Search fonts — e.g. Bebas, Lobster, Nastaliq" aria-label="Search fonts"></div>
@@ -530,8 +665,8 @@ table.ph-off .ph{opacity:.35}
     <p class="hint" id="fontCount" style="margin:0 0 10px"></p>
     <div class="fonts" id="fontGrid"></div>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="fontMore" type="button">Show more fonts</button></div>
-  </div>
-  <div class="card cloudcard" id="cloudCard">
+  </div></details>
+  <details class="card set-sec cloudcard" id="cloudCard"><summary class="set-sum"><span class="no">8</span>Cloud Sync (Firebase)<small>Phone + laptop par same data</small><span class="chev">▾</span></summary><div class="set-body">
     <h3>Cloud sync (Firebase)</h3>
     <p class="hint">Keeps your rate list, packing, photos, logos, settings and last stock report in your own Firebase project, so the same data opens on your phone and laptop. Data stays in this browser too, so it works offline.</p>
     <div class="cstate" id="cState"><span class="dot"></span><span id="cStateTxt">Not connected</span></div>
@@ -575,12 +710,13 @@ service cloud.firestore {
         <li>Create an account in box 2. Use the same email and password on your other phone or laptop.</li>
       </ol>
     </details>
-  </div>
+  </div></details>
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v3.6</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v3.8</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
+<button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1349,6 +1485,52 @@ document.addEventListener('pointerdown',e=>{
   el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 });
 document.addEventListener('keydown',e=>{if(!layEdit||!laySel)return;const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();const p=lay()[laySel];setPos(laySel,{x:Math.max(0,p.x+d[0]),y:Math.max(0,p.y+d[1])})});
+
+
+
+/* ===== v3.8: FT Pack — dark/light theme toggle + back-to-top ===== */
+(function(){
+  const root=document.documentElement;
+  const effDark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const paintTheme=()=>{const d=effDark();$('#themeIco').textContent=d?'☀':'☾';$('#themeTxt').textContent=d?'Light':'Dark'};
+  try{const t=localStorage.getItem('cs_theme');if(t)root.dataset.theme=t}catch(e){}
+  paintTheme();
+  $('#themeBtn').addEventListener('click',()=>{const nxt=effDark()?'light':'dark';root.dataset.theme=nxt;try{localStorage.setItem('cs_theme',nxt)}catch(e){}paintTheme();toast(nxt==='dark'?'Dark mode on':'Light mode on')});
+  const topBtn=$('#sfTopBtn');
+  window.addEventListener('scroll',()=>{topBtn.classList.toggle('show',window.scrollY>500)},{passive:true});
+  topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+})();
+
+/* ===== v3.7: report dropdown ===== */
+const reportDD=$('#reportDD'),reportMenu=$('#reportMenu'),reportBtn=$('#reportBtn');
+const TABNAME={rl:'Rate List',cc:'Calculator',sr:'Stock Report'};
+function ddClose(){reportMenu.hidden=true;reportDD.classList.remove('open');reportBtn.setAttribute('aria-expanded','false')}
+reportBtn.addEventListener('click',e=>{e.stopPropagation();const open=reportMenu.hidden;reportMenu.hidden=!open;reportDD.classList.toggle('open',open);reportBtn.setAttribute('aria-expanded',String(open))});
+document.addEventListener('click',e=>{if(!reportDD.contains(e.target))ddClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(TABNAME[b.dataset.tab])$('#reportBtnTxt').textContent=TABNAME[b.dataset.tab];ddClose();if(b.dataset.tab==='st')adjSync()}));
+
+/* ===== v3.7: settings section chips ===== */
+document.querySelectorAll('.set-chip').forEach(ch=>ch.addEventListener('click',()=>{const d=document.getElementById(ch.dataset.sec);if(!d)return;d.open=true;if(d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'start'})}));
+
+/* ===== v3.7: logo manual adjust (slider + number, exact) ===== */
+function adjSync(){const id=$('#adjItem').value,p=lay()[id];if(!p)return;
+  $('#adjX').value=p.x;$('#adjXn').value=p.x;$('#adjXo').textContent=(+p.x)+'%';
+  $('#adjY').value=p.y;$('#adjYn').value=p.y;$('#adjYo').textContent=(+p.y)+'%';
+  const sz=Math.round(p.s*100);$('#adjS').value=sz;$('#adjSn').value=sz;$('#adjSo').textContent=sz+'%'}
+function adjApply(){const id=$('#adjItem').value;
+  const x=Math.max(0,Math.min(95,+$('#adjXn').value||0)),y=Math.max(0,Math.min(95,+$('#adjYn').value||0)),sz=Math.max(40,Math.min(300,+$('#adjSn').value||100));
+  setPos(id,{x,y,s:sz/100});markDirty();adjSync()}
+[['adjX','adjXn'],['adjY','adjYn'],['adjS','adjSn']].forEach(([r,n])=>{
+  $('#'+r).addEventListener('input',()=>{$('#'+n).value=$('#'+r).value;adjApply()});
+  $('#'+n).addEventListener('input',()=>{$('#'+r).value=$('#'+n).value;adjApply()});});
+$('#adjItem').addEventListener('change',adjSync);
+document.querySelectorAll('[data-nudge]').forEach(b=>b.addEventListener('click',()=>{const[dx,dy,ds]=b.dataset.nudge.split(',').map(Number);const id=$('#adjItem').value,p=lay()[id];
+  setPos(id,{x:Math.max(0,Math.min(95,p.x+(dx||0))),y:Math.max(0,Math.min(95,p.y+(dy||0))),s:Math.max(.4,Math.min(3,Math.round((p.s+((ds||0)/100))*100)/100))});markDirty();adjSync()}));
+$('#adjResetOne').onclick=()=>{const id=$('#adjItem').value;if(brand.layout)delete brand.layout[id];applyLayout();markDirty();adjSync();toast(LNAME[id]+' reset to default position')};
+$('#adjResetAll').onclick=()=>{brand.layout={};applyLayout();markDirty();adjSync();toast('All header items reset')};
+$('#adjSave').onclick=()=>{if(saveBrand()){dirty=false;const st=$('#saveSt');st.textContent='Layout saved at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});st.classList.remove('dirty');toast('Logo layout saved')}else toast('Could not save — browser storage is full or blocked')};
+adjSync();
 
 /* PDF header drawn from the same layout and font */
 async function headerImage(kind,bandTitle,bandRight){
