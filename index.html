@@ -407,7 +407,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v4.1</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v4.2</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
     <div class="navwrap">
@@ -736,7 +736,7 @@ service cloud.firestore {
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.1</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.2</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
 <button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -1451,11 +1451,13 @@ function parseDueWorkbook(wb,fileName){
     if(cName<0||(cDue<0&&cMob<0))continue;
     const out=[];
     for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const name=r[cName];
-      if(name==null||!String(name).trim()||/^total\b/i.test(String(name).trim()))continue;
-      out.push({id:cId>=0&&r[cId]!=null?String(r[cId]).trim():'',name:String(name).trim().replace(/\s+/g,' '),
+      if(name==null||!String(name).trim())continue;
+      const row={id:cId>=0&&r[cId]!=null?String(r[cId]).trim():'',name:String(name).trim().replace(/\s+/g,' '),
         added:cAdd>=0?fmtAdded(r[cAdd]):'',group:cGrp>=0&&r[cGrp]?String(r[cGrp]).trim():'',
         address:cAddr>=0&&r[cAddr]?String(r[cAddr]).trim().replace(/\s+/g,' '):'',
-        mobile:cMob>=0?fmtMobile(r[cMob]):'',due:cDue>=0?parseNum(r[cDue]):0});}
+        mobile:cMob>=0?fmtMobile(r[cMob]):'',due:cDue>=0?parseNum(r[cDue]):0};
+      if(/total/i.test(row.name)&&!row.id&&!row.mobile&&!row.address)continue;
+      out.push(row);}
     if(out.length)return{date:today(),file:fileName,rows:out};
   }
   throw new Error('Due report format not recognized. Columns chahiye: Name ke sath Mobile ya Total Sale Due (Contact ID, Added On, Customer Group, Address hon to wo bhi uth jayenge).');
