@@ -394,6 +394,10 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   }
 }
 @media print{#sfTopBtn,.theme-btn{display:none!important}}
+
+/* ===== v4.1: Sale Due Report ===== */
+.rep td.addr{white-space:normal;min-width:130px;line-height:1.35}
+.rep td.mob{font-family:var(--f-mono);font-size:11.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -403,7 +407,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v4.0</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v4.1</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
     <div class="navwrap">
@@ -414,6 +418,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
           <button class="tab dd-item" role="tab" id="tab-rl" aria-selected="true" data-tab="rl"><span>Rate List<small>Carton / piece rates ki list</small></span></button>
           <button class="tab dd-item" role="tab" id="tab-cc" aria-selected="false" data-tab="cc"><span>Calculator<small>Cartons ko pieces mein badlein</small></span></button>
           <button class="tab dd-item" role="tab" id="tab-sr" aria-selected="false" data-tab="sr"><span>Stock Report<small>Stock ko carton-wise report</small></span></button>
+          <button class="tab dd-item" role="tab" id="tab-du" aria-selected="false" data-tab="du"><span>Sale Due Report<small>Customers ke due ki list — Excel se</small></span></button>
         </div>
       </div>
       <button class="tab settings-tab" role="tab" id="tab-st" aria-selected="false" data-tab="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
@@ -590,6 +595,52 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   </article>
 </section>
 
+
+<!-- ================= SALE DUE REPORT ================= -->
+<section class="panel" id="p-du" hidden>
+  <div class="upload" id="dueDrop">
+    <div class="txt"><b>Upload customer due file</b><span>Excel (.xlsx / .xls / .csv) jisme Contact ID, Name, Added On, Customer Group, Address, Mobile aur Total Sale Due ho. Design, tarteeb aur formatting system khud theek kar dega — yehi format rahega.</span></div>
+    <input type="file" id="dueFile" accept=".xlsx,.xls,.csv" hidden>
+    <button class="btn primary" id="duePick">Choose file</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="lbl">Customers</div><div class="val" id="dN">0</div><div class="sub">is report mein kul</div></div>
+    <div class="tile warn"><div class="lbl">Due walay</div><div class="val" id="dDueN">0</div><div class="sub">jin ka due baqi hai</div></div>
+    <div class="tile hero"><div class="lbl">Total Sale Due</div><div class="val" id="dTotal">Rs 0</div><div class="sub">kul recoverable amount</div></div>
+    <div class="tile"><div class="lbl">Groups</div><div class="val" id="dGrp">0</div><div class="sub">customer groups</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="field search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dq" placeholder="Search name, mobile, address, group" aria-label="Search due report"></div>
+    <div class="seg" id="segDu" role="group" aria-label="Order"><button type="button" data-v="group">Group-wise</button><button type="button" data-v="due">Due zyada pehle</button><button type="button" data-v="name">A–Z</button></div><input type="hidden" id="duSort" value="group">
+    <label class="chk"><input type="checkbox" id="dOnlyDue" checked> Sirf due walay</label>
+    <div class="field" title="Date printed on the due report"><span style="font-size:12px;font-weight:800;opacity:.75">Date</span><input id="duDateIn" type="date" aria-label="Due report date"></div>
+    <span class="spacer"></span>
+    <button class="btn sm" type="button" id="duLay">Move logo &amp; name</button>
+    <button class="btn sm" data-top id="duXls">Excel</button>
+    <button class="btn sm" data-top id="duPrint">Print</button>
+    <button class="btn sm red" data-top id="duPdf">Download PDF</button>
+  </div>
+  <span class="a4tag">A4 page</span>
+  <div class="laybar" hidden><span>Drag the logo, names and date to place them — size ke liye item select karke mouse wheel ghumayein ya +/− dabayein.</span><span>Selected: <b class="lsel">tap an item</b></span><button class="btn sm lsz" data-d="-1" type="button">− Smaller</button><button class="btn sm lsz" data-d="1" type="button">+ Bigger</button><span class="sp"></span><span>Header: <b class="lheadval">40mm</b></span><button class="btn sm lhead" data-d="-1" type="button">− Header</button><button class="btn sm lhead" data-d="1" type="button">+ Header</button><button class="btn sm lreset" type="button">Reset</button><button class="btn sm red ldone" type="button">Done</button></div>
+  <article class="sheet">
+    <div class="sheet-head lay" data-pclabel="Due report of">
+      <div class="el el-logo" data-el="logo"></div>
+      <div class="el el-name" data-el="name"><h2 class="brand-co">Your Company</h2><p class="brand-sub"></p></div>
+      <div class="el el-pclogo" data-el="pclogo"></div>
+      <div class="el el-pcname" data-el="pcname"></div>
+      <div class="el el-date" data-el="date"><span>Report date</span><b id="duDate">—</b></div>
+    </div>
+    <div class="tape"><span>Customer Sale Due Report</span><small id="duCount"></small></div>
+    <div class="tbl-wrap">
+      <table class="rep" id="duTable">
+        <thead><tr><th>#</th><th>Contact ID</th><th>Name</th><th>Added On</th><th>Customer Group</th><th>Address</th><th>Mobile</th><th class="num">Total Sale Due<small>Rs</small></th></tr></thead>
+        <tbody id="duBody"></tbody><tfoot id="duFoot"></tfoot>
+      </table>
+    </div>
+    <div class="sheet-foot"><span>Prepared by ____________</span><span class="brand-foot"></span></div>
+  </article>
+</section>
+
 <!-- ================= SETTINGS ================= -->
 <section class="panel" id="p-st" hidden>
   <div class="set-nav" aria-label="Settings sections">
@@ -685,7 +736,7 @@ service cloud.firestore {
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.0</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.1</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
 <button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -708,6 +759,7 @@ const defBrand=()=>({company:'',sub:'',listTitle:'Rate List',foot:'',logo:'',pcN
 let brand=Object.assign(defBrand(),LS.get('cs_brand',{}));
 let report=LS.get('cs_report',null);if(report&&report.demo)report=null;
 let calc=Object.assign({date:'',lines:[]},LS.get('cs_calc',{}));
+let due=LS.get('cs_due',null);
 var cloud=null;function cq(w){if(cloud)cloud.queue(w)}
 
 /* ---------- helpers ---------- */
@@ -1145,6 +1197,7 @@ $('#cName').addEventListener('keydown',e=>{if(cAcBox.hidden)return;if(e.key==='A
 cAcBox.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();cAcPick(+li.dataset.i)}});
 /* exports */
 $('#ccPrint').onclick=()=>$('#rlPrint').onclick();
+$('#duPrint').onclick=()=>$('#rlPrint').onclick();
 $('#ccXls').onclick=()=>{if(!calc.lines.length){toast('Add a product first');return}
   const aoa=[[brand.company||'Your Company'],[`Carton Calculation${brand.pcName?' · '+brand.pcName:''} · ${fmtDate(calc.date||today())}`],[],['#','Product','Mode','Packing (pcs/ctn)','Cartons','Loose pcs','Quantity (pcs/ctn)','Rate / selected unit','Amount']];
   const t={ctn:0,loose:0,pcs:0,amt:0};
@@ -1373,6 +1426,113 @@ const drop=$('#drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener
 $('#srDateIn').addEventListener('change',e=>{if(!report){e.target.value='';toast('Upload a stock report first');return}report.date=e.target.value||today();LS.set('cs_report',report);cq('report');renderStock();toast('Report date changed to '+fmtDate(report.date))});
 ['sq','sHideZero'].forEach(id=>{$('#'+id).addEventListener('input',renderStock);$('#'+id).addEventListener('change',renderStock)});
 
+
+/* ================= SALE DUE REPORT ================= */
+const saveDue=()=>{LS.set('cs_due',due);cq('due')};
+function fmtMobile(v){let d=String(v??'').replace(/\D/g,'');if(!d)return String(v??'').trim();if(d.startsWith('92')&&d.length===12)d='0'+d.slice(2);if(d.length===11)return d.slice(0,4)+'-'+d.slice(4);return d}
+function fmtAdded(v){if(v==null||v==='')return'';const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(v instanceof Date&&!isNaN(v)){const days=Math.round((v.getTime()-v.getTimezoneOffset()*60000)/86400000);return fmtDate(new Date(days*86400e3).toISOString().slice(0,10))}if(typeof v==='number'&&v>20000&&v<80000){const dt=new Date(Math.round((v-25569)*86400e3));return fmtDate(dt.toISOString().slice(0,10))}const t=String(v).trim();const m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;const dd=a>12?a:b,mm=a>12?b:a;const dt=new Date(Date.UTC(y,mm-1,dd));if(!isNaN(dt))return fmtDate(dt.toISOString().slice(0,10))}const d=new Date(t);if(!isNaN(d)&&/\d/.test(t))return fmtDate(isoOf(d));return t}
+function parseDueWorkbook(wb,fileName){
+  const norm=v=>String(v??'').replace(/ /g,' ').replace(/[\r\n\t]+/g,' ').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+  for(const sn of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,cellDates:true,defval:null});
+    let hi=-1;
+    for(let i=0;i<Math.min(rows.length,50);i++){const h=(rows[i]||[]).map(norm);
+      if(h.some(x=>/name|customer|shop/.test(x))&&h.some(x=>/due|balance|mobile|phone/.test(x))){hi=i;break}}
+    if(hi<0)continue;
+    const h=rows[hi].map(norm);
+    const find=(tests,exclude=[])=>h.findIndex(x=>tests.some(re=>re.test(x))&&!exclude.some(re=>re.test(x)));
+    const cId=find([/contact id/,/customer id/,/^id$/,/^code$/],[/no/,/number/]);
+    const cName=find([/^name$/,/customer name/,/^customer$/,/shop/]);
+    const cAdd=find([/added/,/created/,/^date$/,/join/]);
+    const cGrp=find([/group/,/category/,/^area$/,/^type$/]);
+    const cAddr=find([/address/,/addr/,/location/]);
+    const cMob=find([/mobile/,/phone/,/cell/,/contact no/,/contact number/]);
+    const cDue=find([/total sale due/,/sale due/,/^due$/,/balance/,/receivable/,/outstanding/,/^amount due$/]);
+    if(cName<0||(cDue<0&&cMob<0))continue;
+    const out=[];
+    for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const name=r[cName];
+      if(name==null||!String(name).trim()||/^total\b/i.test(String(name).trim()))continue;
+      out.push({id:cId>=0&&r[cId]!=null?String(r[cId]).trim():'',name:String(name).trim().replace(/\s+/g,' '),
+        added:cAdd>=0?fmtAdded(r[cAdd]):'',group:cGrp>=0&&r[cGrp]?String(r[cGrp]).trim():'',
+        address:cAddr>=0&&r[cAddr]?String(r[cAddr]).trim().replace(/\s+/g,' '):'',
+        mobile:cMob>=0?fmtMobile(r[cMob]):'',due:cDue>=0?parseNum(r[cDue]):0});}
+    if(out.length)return{date:today(),file:fileName,rows:out};
+  }
+  throw new Error('Due report format not recognized. Columns chahiye: Name ke sath Mobile ya Total Sale Due (Contact ID, Added On, Customer Group, Address hon to wo bhi uth jayenge).');
+}
+function dueRows(){
+  if(!due)return{rows:[],total:0,so:'group'};
+  const q=$('#dq').value.trim().toUpperCase(),only=$('#dOnlyDue').checked,so=$('#duSort').value;
+  let rows=due.rows.filter(r=>(!only||(+r.due||0)>0)&&(!q||[r.name,r.mobile,r.address,r.group,r.id].join(' ').toUpperCase().includes(q)));
+  if(so==='name')rows.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(so==='due')rows.sort((a,b)=>(+b.due||0)-(+a.due||0)||a.name.localeCompare(b.name));
+  else rows.sort((a,b)=>String(a.group||'ZZZ').localeCompare(String(b.group||'ZZZ'))||(+b.due||0)-(+a.due||0)||a.name.localeCompare(b.name));
+  return{rows,total:rows.reduce((t,r)=>t+(+r.due||0),0),so};
+}
+function renderDue(){
+  const has=!!due;$('#duDateIn').value=has?due.date:'';$('#duDate').textContent=has?fmtDate(due.date):'—';
+  const{rows,total,so}=dueRows();
+  let html='',n=0,lastGrp;
+  rows.forEach(r=>{
+    if(so==='group'&&r.group!==lastGrp){lastGrp=r.group;const sub=rows.filter(x=>x.group===r.group);const gt=sub.reduce((t,x)=>t+(+x.due||0),0);
+      html+=`<tr class="grp"><td colspan="8">${esc(r.group||'Other')} <span style="opacity:.6;font-weight:600">· ${sub.length} customers · Rs ${nf2.format(gt)}</span></td></tr>`}
+    n++;html+=`<tr><td class="idx">${n}</td><td class="mob">${esc(r.id||'—')}</td><td class="name">${esc(r.name)}</td><td>${esc(r.added||'—')}</td><td>${esc(r.group||'—')}</td><td class="addr">${esc(r.address||'—')}</td><td class="mob">${esc(r.mobile||'—')}</td><td class="num hot">${(+r.due||0)?nf2.format(+r.due):'—'}</td></tr>`});
+  $('#duBody').innerHTML=html||'<tr class="empty-row"><td colspan="8"><b>No due report yet</b>Upar apni Excel file upload karein — Contact ID, Name, Added On, Customer Group, Address, Mobile, Total Sale Due wali.</td></tr>';
+  $('#duFoot').innerHTML=rows.length?`<tr><td colspan="7" style="text-align:right;font-family:var(--f-body)">TOTAL SALE DUE · ${rows.length} customers</td><td class="num hot">${nf2.format(total)}</td></tr>`:'';
+  const all=has?due.rows:[];
+  $('#dN').textContent=all.length;$('#dDueN').textContent=all.filter(r=>(+r.due||0)>0).length;
+  $('#dTotal').textContent='Rs '+nf2.format(all.reduce((t,r)=>t+(+r.due||0),0));
+  $('#dGrp').textContent=new Set(all.map(r=>r.group).filter(Boolean)).size;
+  $('#duCount').textContent=has?`${rows.length} customers · Rs ${nf2.format(total)} due`:'';
+}
+function handleDueFile(f){
+  if(!f)return;if(typeof XLSX==='undefined'){toast('The Excel reader did not load — check the internet');return}
+  const rd=new FileReader();rd.onload=e=>{try{
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});
+    due=parseDueWorkbook(wb,f.name);saveDue();renderAll();
+    const dn=due.rows.filter(r=>(+r.due||0)>0).length,tt=due.rows.reduce((t,r)=>t+(+r.due||0),0);
+    toast(`${due.rows.length} customers loaded · ${dn} ke due baqi · Total Sale Due Rs ${nf2.format(tt)}`);
+  }catch(err){toast(err.message||'Could not read this file')}};
+  rd.readAsArrayBuffer(f);
+}
+$('#duePick').onclick=()=>$('#dueFile').click();$('#dueFile').onchange=e=>{handleDueFile(e.target.files[0]);e.target.value=''};
+const dueDrop=$('#dueDrop');['dragenter','dragover'].forEach(ev=>dueDrop.addEventListener(ev,e=>{e.preventDefault();dueDrop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dueDrop.addEventListener(ev,e=>{e.preventDefault();dueDrop.classList.remove('drag')}));dueDrop.addEventListener('drop',e=>handleDueFile(e.dataTransfer.files[0]));
+['dq','dOnlyDue'].forEach(id=>{$('#'+id).addEventListener('input',renderDue);$('#'+id).addEventListener('change',renderDue)});
+function segDuSync(){document.querySelectorAll('#segDu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$('#duSort').value))}
+$('#segDu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#duSort').value=b.dataset.v;segDuSync();renderDue()});segDuSync();
+$('#duDateIn').addEventListener('change',e=>{if(!due){e.target.value='';toast('Pehle due file upload karein');return}due.date=e.target.value||today();saveDue();renderDue();toast('Report date: '+fmtDate(due.date))});
+$('#duXls').onclick=()=>{
+  if(!due){toast('Pehle due file upload karein');return}
+  const{rows,total}=dueRows();
+  const aoa=[[brand.company||'Your Company'],['Customer Sale Due Report · '+fmtDate(due.date)],[],['#','Contact ID','Name','Added On','Customer Group','Address','Mobile','Total Sale Due']];
+  rows.forEach((r,i)=>aoa.push([i+1,r.id,r.name,r.added,r.group,r.address,r.mobile,+r.due||0]));
+  aoa.push(['','','','','','','TOTAL',+total.toFixed(2)]);
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:4},{wch:12},{wch:30},{wch:13},{wch:18},{wch:38},{wch:14},{wch:15}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sale Due');XLSX.writeFile(wb,`Sale-Due-Report-${due.date}.xlsx`);toast('Saaf Excel download ho gaya')};
+$('#duPdf').onclick=async()=>{
+  if(!due){toast('Pehle due file upload karein');return}
+  if(!window.jspdf||!window.jspdf.jsPDF){toast('The PDF maker did not load — check the internet');return}
+  toast('Making PDF…');
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,M=12,co=(brand.company||'Your Company').toUpperCase();
+  const{rows,total,so}=dueRows();
+  const hd=await headerImage('du','Customer Sale Due Report',`${rows.length} customers · Rs ${nf2.format(total)}`);doc.addImage(hd.url,'PNG',M,8,W-2*M,hd.h);
+  const body=[];let n=0,lastGrp;
+  rows.forEach(r=>{
+    if(so==='group'&&r.group!==lastGrp){lastGrp=r.group;const sub=rows.filter(x=>x.group===r.group);body.push([{content:(r.group||'Other').toUpperCase()+' · '+sub.length+' customers · Rs '+nf2.format(sub.reduce((t,x)=>t+(+x.due||0),0)),colSpan:8,styles:{fillColor:[247,243,242],textColor:[158,15,24],fontStyle:'bold',fontSize:8.5}}])}
+    n++;body.push([String(n),r.id||'—',r.name,r.added||'—',r.group||'—',r.address||'—',r.mobile||'—',(+r.due||0)?nf2.format(+r.due):'—']);});
+  doc.autoTable({startY:8+hd.h+3,head:[['#','Contact ID','Name','Added On','Group','Address','Mobile','Sale Due']],body,
+    foot:[[{content:`TOTAL SALE DUE · ${rows.length} customers`,colSpan:7,styles:{halign:'right'}},nf2.format(total)]],
+    margin:{left:M,right:M,bottom:16,top:14},theme:'grid',showFoot:'lastPage',
+    styles:{font:'helvetica',fontSize:8.6,cellPadding:2.1,valign:'middle',lineColor:[225,217,215],lineWidth:.2,textColor:[20,18,22]},
+    headStyles:{fillColor:[20,18,22],textColor:255,fontStyle:'bold',fontSize:8.2},footStyles:{fillColor:[20,18,22],textColor:255,fontStyle:'bold'},
+    columnStyles:{0:{cellWidth:8,halign:'center',textColor:[110,100,104]},1:{cellWidth:17},2:{fontStyle:'bold',cellWidth:36},3:{cellWidth:20},4:{cellWidth:22},5:{cellWidth:44},6:{cellWidth:24},7:{cellWidth:22,halign:'right',fontStyle:'bold',textColor:[158,15,24]}},
+    didDrawPage:d=>{const ph=doc.internal.pageSize.getHeight();doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110,100,104);
+      doc.text(`${co} · Customer Sale Due Report · ${fmtDate(due.date)}`,M,ph-8);doc.text(`Page ${d.pageNumber} of {total}`,W-M,ph-8,{align:'right'})}});
+  if(doc.putTotalPages)doc.putTotalPages('{total}');
+  doc.save(`Sale-Due-Report-${due.date}.pdf`);toast('PDF downloaded');
+};
+
 /* ================= SETTINGS ================= */
 function renderBrand(){
   const co=brand.company||'Your Company';
@@ -1443,7 +1603,7 @@ function layStatus(){document.querySelectorAll('.lsel').forEach(b=>b.textContent
 function setLayEdit(on){layEdit=on;document.querySelectorAll('.lay').forEach(h=>h.classList.toggle('editing',on));document.querySelectorAll('.laybar').forEach(b=>b.hidden=!on);
   if(!on){laySel=null;saveBrand();toast('Layout saved')}layStatus();
   if(on){const sh=document.querySelector('.panel:not([hidden]) .laybar');if(sh)sh.scrollIntoView({behavior:'smooth',block:'start'})}}
-$('#rlLay').onclick=$('#srLay').onclick=$('#ccLay').onclick=()=>setLayEdit(!layEdit);
+$('#rlLay').onclick=$('#srLay').onclick=$('#ccLay').onclick=$('#duLay').onclick=()=>setLayEdit(!layEdit);
 document.querySelectorAll('.ldone').forEach(b=>b.onclick=()=>setLayEdit(false));
 document.querySelectorAll('.lreset').forEach(b=>b.onclick=()=>{brand.layout={};applyLayout();layStatus();toast('Layout reset')});
 document.querySelectorAll('.lsz').forEach(b=>b.onclick=()=>{if(!laySel){toast('Tap an item first');return}const s0=lay()[laySel].s;setPos(laySel,{s:Math.round(Math.max(.4,Math.min(3,s0+(+b.dataset.d)*.1))*10)/10});layStatus()});
@@ -1479,7 +1639,7 @@ document.addEventListener('keydown',e=>{if(!layEdit||!laySel)return;const d={Arr
 
 /* ===== v3.7: report dropdown ===== */
 const reportDD=$('#reportDD'),reportMenu=$('#reportMenu'),reportBtn=$('#reportBtn');
-const TABNAME={rl:'Rate List',cc:'Calculator',sr:'Stock Report'};
+const TABNAME={rl:'Rate List',cc:'Calculator',sr:'Stock Report',du:'Sale Due Report'};
 function ddClose(){reportMenu.hidden=true;reportDD.classList.remove('open');reportBtn.setAttribute('aria-expanded','false')}
 reportBtn.addEventListener('click',e=>{e.stopPropagation();const open=reportMenu.hidden;reportMenu.hidden=!open;reportDD.classList.toggle('open',open);reportBtn.setAttribute('aria-expanded',String(open))});
 document.addEventListener('click',e=>{if(!reportDD.contains(e.target))ddClose()});
@@ -1507,8 +1667,8 @@ async function headerImage(kind,bandTitle,bandRight){
   if(brand.pcName){p=at('pcname');c.fillStyle='#5f565a';c.font=`800 ${pt(10*p.s)}px "Archivo",sans-serif`;try{c.letterSpacing=pt(.8*p.s)+'px'}catch(e){}
     tx((kind==='sr'?'STOCK OF':'RATE LIST OF'),p.x,p.y);try{c.letterSpacing='0px'}catch(e){}
     c.fillStyle='#141216';c.font=`${f.w} ${pt(17*p.s)}px ${HF}`;tx(brand.pcName.toUpperCase(),p.x,p.y+pt(10*p.s)*1.2+2)}
-  p=at('date');c.fillStyle='#5f565a';c.font=`600 ${pt(12*p.s)}px "Archivo",sans-serif`;tx({sr:'Report date',cc:'Date'}[kind]||'Updated',p.x,p.y);
-  c.fillStyle='#141216';c.font=`800 ${pt(15*p.s)}px "JetBrains Mono",monospace`;tx(kind==='sr'?fmtDate(report&&report.date):kind==='cc'?fmtDate(calc.date||today()):fmtDate(listDate()),p.x,p.y+pt(12*p.s)*1.25);
+  p=at('date');c.fillStyle='#5f565a';c.font=`600 ${pt(12*p.s)}px "Archivo",sans-serif`;tx({sr:'Report date',cc:'Date',du:'Report date'}[kind]||'Updated',p.x,p.y);
+  c.fillStyle='#141216';c.font=`800 ${pt(15*p.s)}px "JetBrains Mono",monospace`;tx(kind==='sr'?fmtDate(report&&report.date):kind==='cc'?fmtDate(calc.date||today()):kind==='du'?fmtDate(due&&due.date):fmtDate(listDate()),p.x,p.y+pt(12*p.s)*1.25);
   const by=mm(Hm);c.fillStyle='#d0202b';c.fillRect(0,by,cv.width,mm(9));c.fillStyle='#141216';c.fillRect(0,by+mm(9),cv.width,mm(1.2));
   c.textBaseline='middle';c.fillStyle='#fff';c.font=`${f.w} ${pt(16)}px ${HF}`;try{c.letterSpacing=pt(1)+'px'}catch(e){}c.fillText(bandTitle.toUpperCase(),mm(4),by+mm(4.6));try{c.letterSpacing='0px'}catch(e){}
   c.font=`800 ${pt(11.5)}px "Archivo",sans-serif`;c.textAlign='right';c.fillText(bandRight,cv.width-mm(4),by+mm(4.6));
@@ -1556,7 +1716,7 @@ function setPill(st,txt){const p=$('#cloudPill');p.dataset.st=st;$('#cloudTxt').
 $('#cloudPill').onclick=()=>{$('#tab-st').click();setTimeout(()=>$('#cloudCard').scrollIntoView({behavior:'smooth',block:'start'}),50)};
 const Cloud={
   cfg:null,db:null,auth:null,user:null,timers:{},seen:{},photoSeen:{},unsub:[],ready:false,
-  docs:{master:()=>JSON.stringify(master),brand:()=>JSON.stringify(brand),report:()=>JSON.stringify(report||null),meta:()=>JSON.stringify({rlDate}),calc:()=>JSON.stringify(calc)},
+  docs:{master:()=>JSON.stringify(master),brand:()=>JSON.stringify(brand),report:()=>JSON.stringify(report||null),meta:()=>JSON.stringify({rlDate}),calc:()=>JSON.stringify(calc),due:()=>JSON.stringify(due||null)},
   ref(name){return this.db.collection('users').doc(this.user.uid).collection('app').doc(name)},
   pref(k){return this.db.collection('users').doc(this.user.uid).collection('photos').doc(pid(k))},
   queue(w){if(!this.user||!this.ready)return;clearTimeout(this.timers[w]);setPill('syncing','Syncing…');this.timers[w]=setTimeout(()=>this.push(w),700)},
@@ -1576,13 +1736,14 @@ const Cloud={
     else if(name==='report'){report=v;LS.set('cs_report',report)}
     else if(name==='meta'){rlDate=(v&&v.rlDate)||'';LS.set('cs_rldate',rlDate)}
     else if(name==='calc'){calc=Object.assign({date:'',lines:[]},v||{});LS.set('cs_calc',calc)}
+    else if(name==='due'){due=v;LS.set('cs_due',due)}
     this.seen[name]=j;
   },
   async firstSync(){
     setPill('syncing','Syncing…');
     const [app,ph]=await Promise.all([this.db.collection('users').doc(this.user.uid).collection('app').get(),this.db.collection('users').doc(this.user.uid).collection('photos').get()]);
     const localMaster=master,localPhotos=photos;
-    if(app.empty&&ph.empty){this.ready=true;['master','brand','report','meta','photos','calc'].forEach(w=>this.push(w));toast('Cloud is empty — this device’s data uploaded');}
+    if(app.empty&&ph.empty){this.ready=true;['master','brand','report','meta','photos','calc','due'].forEach(w=>this.push(w));toast('Cloud is empty — this device’s data uploaded');}
     else{
       app.forEach(d=>this.apply(d.id,d.data().json));
       let added=0;for(const k in localMaster)if(!master[k]){master[k]=localMaster[k];added++}
@@ -1625,7 +1786,7 @@ $('#fbIn').onclick=()=>{if(!Cloud.auth){toast('Connect Firebase first (step 1)')
 $('#fbUp').onclick=()=>{if(!Cloud.auth){toast('Connect Firebase first (step 1)');return}const [a,b]=creds();Cloud.auth.createUserWithEmailAndPassword(a,b).then(()=>toast('Account created and signed in')).catch(authErr)};
 $('#fbReset').onclick=()=>{if(!Cloud.auth){toast('Connect Firebase first (step 1)');return}const a=creds()[0];if(!a){toast('Type your email first');return}Cloud.auth.sendPasswordResetEmail(a).then(()=>toast('Password reset email sent')).catch(authErr)};
 $('#fbOut').onclick=()=>{Cloud.auth&&Cloud.auth.signOut().then(()=>toast('Signed out — data stays on this device'))};
-$('#fbSyncNow').onclick=()=>{['master','brand','report','meta','photos','calc'].forEach(w=>{Cloud.seen[w]=null;Cloud.push(w)});toast('Syncing everything')};
+$('#fbSyncNow').onclick=()=>{['master','brand','report','meta','photos','calc','due'].forEach(w=>{Cloud.seen[w]=null;Cloud.push(w)});toast('Syncing everything')};
 $('#fbCfgSave').onclick=()=>{let c;try{c=parseCfg($('#fbCfg').value)}catch(e){toast('Config not recognised — paste the whole firebaseConfig { … } part');return}
   LS.set('cs_fbcfg',c);if(window.firebase&&firebase.apps.length){toast('Config saved — reload the page to use the new project');return}cloud=Cloud;Cloud.start(c);toast('Firebase connected — now sign in')};
 $('#fbCfgDel').onclick=()=>{try{localStorage.removeItem('cs_fbcfg')}catch(e){}if(Cloud.auth)Cloud.auth.signOut();toast('Firebase disconnected on this device — reload the page');setPill('off','Cloud off')};
@@ -1638,10 +1799,10 @@ $('#fbCfgDel').onclick=()=>{try{localStorage.removeItem('cs_fbcfg')}catch(e){}if
 /* ---------- tabs + boot ---------- */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['rl','cc','sr','st'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab!=='st')dropFontPreviews();try{localStorage.setItem('cs_tab3',b.dataset.tab)}catch(e){}
+  ['rl','cc','sr','du','st'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab!=='st')dropFontPreviews();try{localStorage.setItem('cs_tab3',b.dataset.tab)}catch(e){}
 }));
 if(framed){document.querySelectorAll('[data-top]').forEach(b=>b.hidden=true);$('#frameNote').hidden=false}
-function renderAll(){renderCats();renderBrand();renderList();renderStock();renderCalc()}
+function renderAll(){renderCats();renderBrand();renderList();renderStock();renderCalc();renderDue()}
 applyFont();renderAll();
 try{const t=localStorage.getItem('cs_tab3');if(t&&t!=='rl'){const b=document.querySelector(`.tab[data-tab="${t}"]`);if(b)b.click()}}catch(e){}
 })();
