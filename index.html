@@ -15,6 +15,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
 [hidden]{display:none!important}
 /* Layout: dark command bar, red rate-list band, white A4 sheet on a dotted warehouse-floor desk */
@@ -407,7 +408,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v4.2</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v4.3</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
     <div class="navwrap">
@@ -419,6 +420,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
           <button class="tab dd-item" role="tab" id="tab-cc" aria-selected="false" data-tab="cc"><span>Calculator<small>Cartons ko pieces mein badlein</small></span></button>
           <button class="tab dd-item" role="tab" id="tab-sr" aria-selected="false" data-tab="sr"><span>Stock Report<small>Stock ko carton-wise report</small></span></button>
           <button class="tab dd-item" role="tab" id="tab-du" aria-selected="false" data-tab="du"><span>Sale Due Report<small>Customers ke due ki list — Excel se</small></span></button>
+          <button class="tab dd-item" role="tab" id="tab-rp" aria-selected="false" data-tab="rp"><span>Register Print<small>Register PDF par logo, booker aur date</small></span></button>
         </div>
       </div>
       <button class="tab settings-tab" role="tab" id="tab-st" aria-selected="false" data-tab="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
@@ -641,6 +643,25 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   </article>
 </section>
 
+
+<!-- ================= REGISTER PRINT ================= -->
+<section class="panel" id="p-rp" hidden>
+  <div class="upload" id="rpDrop">
+    <div class="txt"><b>Upload register PDF</b><span>Aqsacloud se mili hui register wali PDF upload karein (jaisi sample bheji thi). System us ke aage aik pehla page jor dega — us par tumhara Logo, distributor ka naam, Booker name aur date hoga. Asal PDF ke andar kuch bhi change nahi hoga.</span></div>
+    <input type="file" id="rpFile" accept=".pdf,application/pdf" hidden>
+    <button class="btn primary" id="rpPick">Choose PDF</button>
+  </div>
+  <div class="toolbar">
+    <div class="field"><span style="font-size:12px;font-weight:800;opacity:.75">Booker Name</span><input id="rpBooker" list="rpBookers" placeholder="Booker select karein ya likhein" aria-label="Booker name"><datalist id="rpBookers"></datalist></div>
+    <div class="field"><span style="font-size:12px;font-weight:800;opacity:.75">Date (dosra din)</span><input id="rpDate" type="date" aria-label="Register date"></div>
+    <span class="spacer"></span>
+    <button class="btn sm" data-top id="rpPrint">Print</button>
+    <button class="btn sm red" data-top id="rpGen">Download PDF</button>
+  </div>
+  <p class="hint" id="rpInfo">Pehle register PDF upload karein. File ke naam (jese WAHEED_09-12-2026.pdf) se booker aur date khud bhar jayenge — chaho to badal sakte ho.</p>
+  <p class="hint" id="rpBrandInfo"></p>
+</section>
+
 <!-- ================= SETTINGS ================= -->
 <section class="panel" id="p-st" hidden>
   <div class="set-nav" aria-label="Settings sections">
@@ -736,7 +757,7 @@ service cloud.firestore {
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.2</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.3</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
 <button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -1535,6 +1556,78 @@ $('#duPdf').onclick=async()=>{
   doc.save(`Sale-Due-Report-${due.date}.pdf`);toast('PDF downloaded');
 };
 
+
+/* ================= REGISTER PRINT ================= */
+let rpBytes=null,rpName='',rpPages=0;
+const rpBookerList=()=>LS.get('cs_bookers',['AFTAB','SHIRAZ','WAHEED']);
+function rpFillBookers(){$('#rpBookers').innerHTML=rpBookerList().map(b=>`<option value="${esc(b)}">`).join('')}
+function rpBrandRefresh(){const el=$('#rpBrandInfo');if(!el)return;el.textContent=`Distributor: ${brand.company||'(Settings mein naam likhein)'} · Logo: ${brand.logo?'laga hua hai':'nahi laga — Settings ke "Your Logo" se lagayein (bina logo ke bhi PDF ban jayegi)'}`}
+function rpTomorrow(){const t=new Date();t.setDate(t.getDate()+1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+async function handleRpFile(f){
+  if(!f)return;
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){toast('Sirf PDF file upload karein');return}
+  try{
+    rpBytes=new Uint8Array(await f.arrayBuffer());rpName=f.name;rpPages=0;
+    if(window.PDFLib){const doc=await PDFLib.PDFDocument.load(rpBytes);rpPages=doc.getPageCount()}
+    const m=f.name.replace(/\.pdf$/i,'').match(/^(.+?)[_\- ](\d{2})[.\-](\d{2})[.\-](\d{4})$/);
+    if(m){$('#rpBooker').value=m[1].replace(/_+/g,' ').trim();$('#rpDate').value=`${m[4]}-${m[3]}-${m[2]}`}
+    $('#rpInfo').textContent=`${f.name} · ${rpPages||'?'} pages load ho gayi — ab Booker name aur Date check karke "Download PDF" dabayein.`;
+    toast(`Register PDF load ho gayi — ${rpPages} pages`);
+  }catch(e){toast('Ye PDF parhi nahi gayi — dobara try karein')}
+}
+$('#rpPick').onclick=()=>$('#rpFile').click();$('#rpFile').onchange=e=>{handleRpFile(e.target.files[0]);e.target.value=''};
+const rpDrop=$('#rpDrop');['dragenter','dragover'].forEach(ev=>rpDrop.addEventListener(ev,e=>{e.preventDefault();rpDrop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>rpDrop.addEventListener(ev,e=>{e.preventDefault();rpDrop.classList.remove('drag')}));rpDrop.addEventListener('drop',e=>handleRpFile(e.dataTransfer.files[0]));
+async function rpMake(openAfter){
+  if(!rpBytes){toast('Pehle register PDF upload karein');return}
+  if(!window.PDFLib){toast('PDF library load nahi hui — internet check karke dobara try karein');return}
+  const booker=$('#rpBooker').value.trim();if(!booker){toast('Booker name likhein ya select karein');$('#rpBooker').focus();return}
+  const dv=$('#rpDate').value||rpTomorrow();
+  toast('PDF ban rahi hai…');
+  try{
+    const {PDFDocument,StandardFonts,rgb}=PDFLib;
+    const clean=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
+    const src=await PDFDocument.load(rpBytes);
+    const out=await PDFDocument.create();
+    const sz=src.getPages()[0].getSize();const W=sz.width,H=sz.height;
+    const page=out.addPage([W,H]);
+    const fb=await out.embedFont(StandardFonts.HelveticaBold),fr=await out.embedFont(StandardFonts.Helvetica);
+    const ink=rgb(0.078,0.07,0.086),red=rgb(0.62,0.06,0.09),gray=rgb(0.45,0.42,0.44),line=rgb(0.88,0.85,0.85);
+    const M=48;let logoW=0;
+    if(brand.logo){try{const isJpg=/image\/jpe?g/.test(brand.logo);const img=isJpg?await out.embedJpg(brand.logo):await out.embedPng(brand.logo);const sc=64/img.height;logoW=Math.min(img.width*sc,190);page.drawImage(img,{x:M,y:H-M-64,width:logoW,height:64})}catch(e){logoW=0}}
+    const tx=M+(logoW?logoW+16:0);
+    const co=clean(brand.company||'Distributor').toUpperCase()||'DISTRIBUTOR';
+    let cs=23;while(fb.widthOfTextAtSize(co,cs)>W-tx-M&&cs>11)cs--;
+    page.drawText(co,{x:tx,y:H-M-26,font:fb,size:cs,color:ink});
+    if(brand.tagline)page.drawText(clean(brand.tagline),{x:tx,y:H-M-44,font:fr,size:10.5,color:gray});
+    page.drawText('REGISTER PRINT',{x:tx,y:H-M-60,font:fb,size:10,color:red});
+    const ly=H-M-78;
+    page.drawLine({start:{x:M,y:ly},end:{x:W-M,y:ly},thickness:2.5,color:red});
+    const boxH=118,boxY=ly-30-boxH;
+    page.drawRectangle({x:M,y:boxY,width:W-2*M,height:boxH,color:rgb(0.969,0.953,0.949)});
+    const rows=[['Booker Name',clean(booker).toUpperCase()],['Date',fmtDate(dv)]];
+    let ry=boxY+boxH-34;
+    rows.forEach((rw,i)=>{
+      page.drawText(rw[0].toUpperCase(),{x:M+18,y:ry+16,font:fb,size:8.5,color:gray});
+      let vs=19;while(fb.widthOfTextAtSize(rw[1],vs)>W-2*M-36&&vs>11)vs--;
+      page.drawText(rw[1],{x:M+18,y:ry,font:fb,size:vs,color:ink});
+      if(i===0)page.drawLine({start:{x:M+18,y:ry-14},end:{x:W-M-18,y:ry-14},thickness:0.7,color:line});
+      ry-=52;});
+    page.drawText('Ye pehla page system ne add kiya hai. Asal register report is ke baad bilkul waisa hi hai jaisa upload hua tha.',{x:M,y:40,font:fr,size:8,color:gray});
+    const copied=await out.copyPages(src,src.getPageIndices());copied.forEach(pg=>out.addPage(pg));
+    const bytes=await out.save();
+    const list=rpBookerList();const up=clean(booker).toUpperCase();if(up&&!list.map(x=>x.toUpperCase()).includes(up)){list.push(up);LS.set('cs_bookers',list);rpFillBookers()}
+    const fn=`${up.replace(/\s+/g,'_')}_${dv.split('-').reverse().join('-')}.pdf`;
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    if(openAfter){window.open(URL.createObjectURL(blob),'_blank')}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+    toast('Register PDF tayyar: '+fn);
+  }catch(e){toast('PDF nahi ban saki — dobara try karein')}
+}
+$('#rpGen').onclick=()=>rpMake(false);
+$('#rpPrint').onclick=()=>rpMake(true);
+$('#rpDate').value=rpTomorrow();rpFillBookers();rpBrandRefresh();
+
 /* ================= SETTINGS ================= */
 function renderBrand(){
   const co=brand.company||'Your Company';
@@ -1641,7 +1734,7 @@ document.addEventListener('keydown',e=>{if(!layEdit||!laySel)return;const d={Arr
 
 /* ===== v3.7: report dropdown ===== */
 const reportDD=$('#reportDD'),reportMenu=$('#reportMenu'),reportBtn=$('#reportBtn');
-const TABNAME={rl:'Rate List',cc:'Calculator',sr:'Stock Report',du:'Sale Due Report'};
+const TABNAME={rl:'Rate List',cc:'Calculator',sr:'Stock Report',du:'Sale Due Report',rp:'Register Print'};
 function ddClose(){reportMenu.hidden=true;reportDD.classList.remove('open');reportBtn.setAttribute('aria-expanded','false')}
 reportBtn.addEventListener('click',e=>{e.stopPropagation();const open=reportMenu.hidden;reportMenu.hidden=!open;reportDD.classList.toggle('open',open);reportBtn.setAttribute('aria-expanded',String(open))});
 document.addEventListener('click',e=>{if(!reportDD.contains(e.target))ddClose()});
@@ -1801,10 +1894,10 @@ $('#fbCfgDel').onclick=()=>{try{localStorage.removeItem('cs_fbcfg')}catch(e){}if
 /* ---------- tabs + boot ---------- */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['rl','cc','sr','du','st'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab!=='st')dropFontPreviews();try{localStorage.setItem('cs_tab3',b.dataset.tab)}catch(e){}
+  ['rl','cc','sr','du','rp','st'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab!=='st')dropFontPreviews();try{localStorage.setItem('cs_tab3',b.dataset.tab)}catch(e){}
 }));
 if(framed){document.querySelectorAll('[data-top]').forEach(b=>b.hidden=true);$('#frameNote').hidden=false}
-function renderAll(){renderCats();renderBrand();renderList();renderStock();renderCalc();renderDue()}
+function renderAll(){renderCats();renderBrand();renderList();renderStock();renderCalc();renderDue();rpBrandRefresh()}
 applyFont();renderAll();
 try{const t=localStorage.getItem('cs_tab3');if(t&&t!=='rl'){const b=document.querySelector(`.tab[data-tab="${t}"]`);if(b)b.click()}}catch(e){}
 })();
