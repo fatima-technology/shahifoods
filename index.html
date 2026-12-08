@@ -408,7 +408,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v4.3</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v4.4</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
     <div class="navwrap">
@@ -647,7 +647,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
 <!-- ================= REGISTER PRINT ================= -->
 <section class="panel" id="p-rp" hidden>
   <div class="upload" id="rpDrop">
-    <div class="txt"><b>Upload register PDF</b><span>Aqsacloud se mili hui register wali PDF upload karein (jaisi sample bheji thi). System us ke aage aik pehla page jor dega — us par tumhara Logo, distributor ka naam, Booker name aur date hoga. Asal PDF ke andar kuch bhi change nahi hoga.</span></div>
+    <div class="txt"><b>Upload register PDF</b><span>Aqsacloud se mili hui register wali PDF upload karein (jaisi sample bheji thi). System PDF ke pehle page ke TOP par tumhara Logo, distributor ka naam, Booker name aur date likh dega — poora data bilkul waisa hi rahega, kuch gayab nahi hoga. Header ki jagah banane ke liye pehla page halka sa chhota ho kar neeche aa jayega.</span></div>
     <input type="file" id="rpFile" accept=".pdf,application/pdf" hidden>
     <button class="btn primary" id="rpPick">Choose PDF</button>
   </div>
@@ -757,7 +757,7 @@ service cloud.firestore {
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.3</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.4</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
 <button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -1589,32 +1589,26 @@ async function rpMake(openAfter){
     const clean=t=>String(t||'').replace(/[^\x20-\x7E]/g,'').trim();
     const src=await PDFDocument.load(rpBytes);
     const out=await PDFDocument.create();
-    const sz=src.getPages()[0].getSize();const W=sz.width,H=sz.height;
+    const p0=src.getPages()[0];const W=p0.getSize().width,H=p0.getSize().height;
+    const emb=await out.embedPage(p0);
     const page=out.addPage([W,H]);
     const fb=await out.embedFont(StandardFonts.HelveticaBold),fr=await out.embedFont(StandardFonts.Helvetica);
-    const ink=rgb(0.078,0.07,0.086),red=rgb(0.62,0.06,0.09),gray=rgb(0.45,0.42,0.44),line=rgb(0.88,0.85,0.85);
-    const M=48;let logoW=0;
-    if(brand.logo){try{const isJpg=/image\/jpe?g/.test(brand.logo);const img=isJpg?await out.embedJpg(brand.logo):await out.embedPng(brand.logo);const sc=64/img.height;logoW=Math.min(img.width*sc,190);page.drawImage(img,{x:M,y:H-M-64,width:logoW,height:64})}catch(e){logoW=0}}
-    const tx=M+(logoW?logoW+16:0);
+    const ink=rgb(0.078,0.07,0.086),red=rgb(0.62,0.06,0.09),gray=rgb(0.45,0.42,0.44);
+    const HB=92,sc=(H-HB)/H;
+    page.drawPage(emb,{x:(W-W*sc)/2,y:0,width:W*sc,height:H*sc});
+    const M=36;let logoW=0;
+    if(brand.logo){try{const isJpg=/image\/jpe?g/.test(brand.logo);const img=isJpg?await out.embedJpg(brand.logo):await out.embedPng(brand.logo);const s2=46/img.height;logoW=Math.min(img.width*s2,150);page.drawImage(img,{x:M,y:H-56,width:logoW,height:46})}catch(e){logoW=0}}
+    const tx=M+(logoW?logoW+12:0);
     const co=clean(brand.company||'Distributor').toUpperCase()||'DISTRIBUTOR';
-    let cs=23;while(fb.widthOfTextAtSize(co,cs)>W-tx-M&&cs>11)cs--;
-    page.drawText(co,{x:tx,y:H-M-26,font:fb,size:cs,color:ink});
-    if(brand.tagline)page.drawText(clean(brand.tagline),{x:tx,y:H-M-44,font:fr,size:10.5,color:gray});
-    page.drawText('REGISTER PRINT',{x:tx,y:H-M-60,font:fb,size:10,color:red});
-    const ly=H-M-78;
-    page.drawLine({start:{x:M,y:ly},end:{x:W-M,y:ly},thickness:2.5,color:red});
-    const boxH=118,boxY=ly-30-boxH;
-    page.drawRectangle({x:M,y:boxY,width:W-2*M,height:boxH,color:rgb(0.969,0.953,0.949)});
-    const rows=[['Booker Name',clean(booker).toUpperCase()],['Date',fmtDate(dv)]];
-    let ry=boxY+boxH-34;
-    rows.forEach((rw,i)=>{
-      page.drawText(rw[0].toUpperCase(),{x:M+18,y:ry+16,font:fb,size:8.5,color:gray});
-      let vs=19;while(fb.widthOfTextAtSize(rw[1],vs)>W-2*M-36&&vs>11)vs--;
-      page.drawText(rw[1],{x:M+18,y:ry,font:fb,size:vs,color:ink});
-      if(i===0)page.drawLine({start:{x:M+18,y:ry-14},end:{x:W-M-18,y:ry-14},thickness:0.7,color:line});
-      ry-=52;});
-    page.drawText('Ye pehla page system ne add kiya hai. Asal register report is ke baad bilkul waisa hi hai jaisa upload hua tha.',{x:M,y:40,font:fr,size:8,color:gray});
-    const copied=await out.copyPages(src,src.getPageIndices());copied.forEach(pg=>out.addPage(pg));
+    let cs=19;while(fb.widthOfTextAtSize(co,cs)>W-tx-M&&cs>10)cs--;
+    page.drawText(co,{x:tx,y:H-38,font:fb,size:cs,color:ink});
+    if(brand.tagline)page.drawText(clean(brand.tagline),{x:tx,y:H-52,font:fr,size:9,color:gray});
+    page.drawLine({start:{x:M,y:H-62},end:{x:W-M,y:H-62},thickness:2,color:red});
+    const bk='Booker Name:  '+clean(booker).toUpperCase(),dt='Date:  '+fmtDate(dv);
+    page.drawText(bk,{x:M,y:H-82,font:fb,size:13,color:ink});
+    const dw=fb.widthOfTextAtSize(dt,13);
+    page.drawText(dt,{x:W-M-dw,y:H-82,font:fb,size:13,color:ink});
+    if(src.getPageCount()>1){const rest=await out.copyPages(src,src.getPageIndices().slice(1));rest.forEach(pg=>out.addPage(pg))}
     const bytes=await out.save();
     const list=rpBookerList();const up=clean(booker).toUpperCase();if(up&&!list.map(x=>x.toUpperCase()).includes(up)){list.push(up);LS.set('cs_bookers',list);rpFillBookers()}
     const fn=`${up.replace(/\s+/g,'_')}_${dv.split('-').reverse().join('-')}.pdf`;
