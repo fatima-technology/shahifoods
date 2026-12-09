@@ -165,6 +165,9 @@ table.rep{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .pk.need::placeholder{color:var(--bad);font-family:var(--f-body);font-size:10.5px}
 .pk.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--surface))}
 .hot .pk{color:var(--accent-ink)}
+.rep td.sale{background:#e9f6ec;color:#14532d;font-weight:800}
+.rep tbody tr:hover td.sale{background:#e9f6ec}
+.sale .pk{color:#14532d}
 .pk::-webkit-outer-spin-button,.pk::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pk{-moz-appearance:textfield}
 .ph{width:58px}
@@ -408,7 +411,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></div>
-      <div><h1>CARTON RATE LIST<span class="ver">v4.5</span></h1><small>Carton rate · Piece rate · Packing</small></div>
+      <div><h1>CARTON RATE LIST<span class="ver">v4.6</span></h1><small>Carton rate · Piece rate · Packing</small></div>
     </div>
     <button class="cloudpill" id="cloudPill" data-st="off" type="button" title="Cloud sync"><i></i><span id="cloudTxt">Cloud off</span></button>
     <div class="navwrap">
@@ -441,6 +444,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
     <div><label class="f" for="eCat">Category</label><input class="inp" id="eCat" list="catList" placeholder="e.g. NIMCO"><datalist id="catList"></datalist></div>
     <div><label class="f" for="eCtn">Rate / carton</label><input class="inp" id="eCtn" type="number" min="0" step="any" inputmode="decimal" placeholder="Rs"></div>
     <div><label class="f" for="ePc">Rate / piece</label><input class="inp" id="ePc" type="number" min="0" step="any" inputmode="decimal" placeholder="auto"></div>
+    <div><label class="f" for="eSale">Sale rate / piece</label><input class="inp" id="eSale" type="number" min="0" step="any" inputmode="decimal" placeholder="Rs"></div>
     <div><label class="f" for="ePk">Packing</label><input class="inp" id="ePk" type="number" min="1" step="1" inputmode="numeric" placeholder="auto"></div>
     <div><button class="btn red" type="submit" style="height:40px">Save</button></div>
     <div class="live" id="eLive">Type a product, then its carton rate. Packing = carton rate ÷ piece rate, and it is remembered for next time.</div>
@@ -465,6 +469,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
     <span class="framenote" id="frameNote" hidden>PDF, Excel and Print work when you open the file from GitHub Pages or your browser.</span>
     <span class="spacer"></span>
     <button class="btn sm" type="button" id="rlLay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9 2 12l3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Move logo &amp; name</button>
+    <button class="btn sm" type="button" id="rlSaleSync" title="Fatima-Tech system se har product ki sale price (per piece) la kar rate list mein laga do"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>Sale Rates · Fatima-Tech</button>
     <button class="btn sm" data-top id="rlXls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Excel</button>
     <button class="btn sm" data-top id="rlPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Print</button>
     <button class="btn sm red" data-top id="rlPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15h6"/></svg>Download PDF</button>
@@ -483,7 +488,7 @@ details.set-sec:not([open]) .set-sum .chev{transform:rotate(-90deg)}
     <div class="tape"><span id="rlTitle">Rate List</span><small id="rlCount"></small></div>
     <div class="tbl-wrap">
       <table class="rep" id="rlTable">
-        <thead><tr><th>#</th><th class="ph">Photo</th><th>Product</th><th class="num">Packing<small>pcs / carton</small></th><th class="num">Rate<small>per carton</small></th><th class="num">Rate<small>per piece</small></th><th class="del"></th></tr></thead>
+        <thead><tr><th>#</th><th class="ph">Photo</th><th>Product</th><th class="num">Packing<small>pcs / carton</small></th><th class="num">Purchase Rate<small>per carton</small></th><th class="num">Purchase Rate<small>per piece</small></th><th class="num">Sale Rate<small>per carton</small></th><th class="num">Sale Rate<small>per piece</small></th><th class="del"></th></tr></thead>
         <tbody id="rlBody"></tbody>
       </table>
     </div>
@@ -757,7 +762,7 @@ service cloud.firestore {
   <div class="savebar" id="saveBar"><span class="st" id="saveSt">All settings saved</span><button class="btn" id="bDiscard">Undo changes</button><button class="btn red" id="bSave">Save settings</button></div>
 </section>
 
-<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.5</span><span>Saved in this browser · make a backup from Settings</span></footer>
+<footer class="appfoot no-print"><span><b>FATIMA-TECH</b> · Carton Rate List v4.6</span><span>Saved in this browser · make a backup from Settings</span></footer>
 </main>
 <button id="sfTopBtn" type="button" title="Upar jayein" aria-label="Back to top">↑</button>
 <div class="toast" id="toast" role="status"></div>
@@ -799,6 +804,7 @@ const saveMaster=()=>{if(!LS.set('cs_master',master))toast('Browser storage is b
 const savePhotos=()=>{cq('photos');if(!LS.set('cs_photos',photos)){toast('Browser storage is full — photo not saved. Remove some photos or make a backup.');return false}return true};
 const okP=m=>m.packing&&!m.guess?+m.packing:null;
 const ctnOf=m=>m.ctnRate||(m.rate&&okP(m)?m.rate*okP(m):null);
+const sPcOf=m=>(+m.sRate>0?+m.sRate:null);const sCtnOf=m=>{const sv=sPcOf(m),P=okP(m);return sv&&P?sv*P:null};
 const pcOf=m=>m.rate||(m.ctnRate&&okP(m)?m.ctnRate/okP(m):null);
 const ready=m=>!!(okP(m)&&ctnOf(m)&&pcOf(m));
 function derive(ctn,pc){if(!(ctn>0&&pc>0))return null;const x=ctn/pc,P=Math.round(x);if(P<1)return null;return{x,P,exact:Math.abs(x-P)/P<.015}}
@@ -846,7 +852,7 @@ let flashKey=null;
 function renderList(){
   const rows=listRows();const so=$('#sort').value;let html='',n=0,lastCat;
   rows.forEach(({k,m})=>{
-    if(so==='cat'&&m.cat!==lastCat){lastCat=m.cat;const c=rows.filter(r=>r.m.cat===m.cat).length;html+=`<tr class="grp"><td colspan="7">${esc(m.cat||'Other')} <span style="opacity:.6;font-weight:600">· ${c}</span></td></tr>`}
+    if(so==='cat'&&m.cat!==lastCat){lastCat=m.cat;const c=rows.filter(r=>r.m.cat===m.cat).length;html+=`<tr class="grp"><td colspan="9">${esc(m.cat||'Other')} <span style="opacity:.6;font-weight:600">· ${c}</span></td></tr>`}
     n++;const ph=photos[k];const P=okP(m);const ctn=ctnOf(m),pc=pcOf(m);
     const pkCls=P?'ok':'need';
     const sub=[m.updated?'updated '+fmtDate(m.updated):'',(m.aliases||[]).length?'also: '+m.aliases.join(', '):''].filter(Boolean).join(' · ');
@@ -856,10 +862,12 @@ function renderList(){
       <td class="num"><input class="pk rl ${pkCls}" data-k="${esc(k)}" data-f="packing" type="number" min="1" step="1" inputmode="numeric" value="${P||''}" placeholder="needed" title="${P?esc(srcText(m)):'Enter a carton rate to work this out'}" aria-label="Packing ${esc(m.name)}"></td>
       <td class="num hot"><input class="pk rt rl" data-k="${esc(k)}" data-f="ctn" type="number" min="0" step="any" inputmode="decimal" value="${ctn?r2(ctn):''}" placeholder="—" aria-label="Carton rate ${esc(m.name)}"></td>
       <td class="num"><input class="pk rt rl" data-k="${esc(k)}" data-f="pc" type="number" min="0" step="any" inputmode="decimal" value="${pc?r2(pc):''}" placeholder="—" aria-label="Piece rate ${esc(m.name)}"></td>
+      <td class="num sale"><input class="pk rt rl" data-k="${esc(k)}" data-f="sctn" type="number" min="0" step="any" inputmode="decimal" value="${sCtnOf(m)?r2(sCtnOf(m)):''}" placeholder="—" aria-label="Sale carton rate ${esc(m.name)}"></td>
+      <td class="num sale"><input class="pk rt rl" data-k="${esc(k)}" data-f="spc" type="number" min="0" step="any" inputmode="decimal" value="${sPcOf(m)?r2(sPcOf(m)):''}" placeholder="—" aria-label="Sale piece rate ${esc(m.name)}"></td>
       <td class="del"><button class="x" data-del="${esc(k)}" title="Delete product" aria-label="Delete ${esc(m.name)}">×</button></td></tr>`;
   });
   $('#rlTable').classList.toggle('ph-off',!$('#showPh').checked);$('#rlTable').classList.toggle('no-photos',!rows.some(r=>photos[r.k]));
-  $('#rlBody').innerHTML=html||'<tr class="empty-row"><td colspan="7"><b>No products here</b>Add one above, or clear the search.</td></tr>';
+  $('#rlBody').innerHTML=html||'<tr class="empty-row"><td colspan="9"><b>No products here</b>Add one above, or clear the search.</td></tr>';
   flashKey=null;
   const all=Object.values(master);
   $('#tN').textContent=all.length;$('#tOk').textContent=all.filter(ready).length;$('#tMiss').textContent=all.filter(m=>!okP(m)).length;$('#tPh').textContent=Object.keys(photos).filter(k=>master[k]).length;
@@ -873,6 +881,8 @@ $('#rlBody').addEventListener('change',e=>{
   if(f==='packing'){m.packing=v||null;m.guess=false;m.src='manual';if(v){if(m.ctnRate)m.rate=m.ctnRate/v;else if(m.rate)m.ctnRate=m.rate*v}}
   if(f==='ctn'){m.ctnRate=v||null;if(v){if(okP(m))m.rate=v/okP(m);else if(m.rate){const d=derive(v,m.rate);if(d){m.packing=d.P;m.src='rate'}}}}
   if(f==='pc'){m.rate=v||null;if(v){if(okP(m))m.ctnRate=v*okP(m);else if(m.ctnRate){const d=derive(m.ctnRate,v);if(d){m.packing=d.P;m.src='rate'}}}}
+  if(f==='spc'){m.sRate=v||null}
+  if(f==='sctn'){const P=okP(m);if(v&&P)m.sRate=v/P;else if(!v)m.sRate=null;else toast('Pehle packing ya purchase rate dalo — sale carton rate usi se bane ga')}
   m.updated=today();flashKey=el.dataset.k;saveMaster();renderAll();
 });
 let delArmed=null,photoKey=null;
@@ -902,6 +912,7 @@ function liveEntry(){
   target=name&&!forceNew?findMatch(name):null;
   const m=target&&target.m;const mem=m?okP(m):null;
   if(m&&!$('#eCat').dataset.touched)$('#eCat').value=m.cat||'';
+  if(m&&!$('#eSale').dataset.touched)$('#eSale').value=sPcOf(m)?r4(sPcOf(m)):'';
   if(!manual.pc)$('#ePc').value=mem&&ctn?r4(ctn/mem):(m&&pcOf(m)?r4(pcOf(m)):'');
   const pc=+$('#ePc').value||0,d=derive(ctn,pc);
   if(!manual.pk)$('#ePk').value=mem||(d?d.P:'');
@@ -925,6 +936,7 @@ $('#eCat').addEventListener('input',()=>{$('#eCat').dataset.touched=1});
 $('#ePc').addEventListener('input',()=>{manual.pc=$('#ePc').value!=='';manual.pk=manual.pc;if(manual.pk){const d=derive(+$('#eCtn').value,+$('#ePc').value);$('#ePk').value=d?d.P:''}liveEntry()});
 $('#ePk').addEventListener('input',()=>{manual.pk=$('#ePk').value!=='';liveEntry()});
 $('#eCtn').addEventListener('input',liveEntry);
+$('#eSale').addEventListener('input',()=>{$('#eSale').dataset.touched=1});
 $('#eForm').addEventListener('submit',e=>{
   e.preventDefault();if(acOpen()&&document.activeElement===$('#eName')){acPick();return}acClose();
   const name=$('#eName').value.trim().replace(/\s+/g,' ');if(!name){toast('Type a product name');return}
@@ -934,13 +946,14 @@ $('#eForm').addEventListener('submit',e=>{
   if(target&&!forceNew){k=target.key;m=target.m;if(!target.exact&&keyOf(name)!==k)m.aliases=[...new Set([...(m.aliases||[]),name])]}
   else{k=keyOf(name);m=master[k]||(master[k]={name,packing:null})}
   const cat=$('#eCat').value.trim();if(cat)m.cat=cat.toUpperCase();
+  const sv=+$('#eSale').value||0;if(sv)m.sRate=sv;
   const wasP=okP(m);
   if(P){m.packing=P;m.guess=false;if(P!==wasP)m.src=manual.pk&&!manual.pc?'manual':'rate'}
   if(ctn)m.ctnRate=ctn;
   if(ctn&&P)m.rate=ctn/P;else if(pc)m.rate=pc;
   m.updated=today();saveMaster();flashKey=k;
   toast(P&&ctnOf(m)?`${m.name}: ${P} pcs/carton · Rs ${nf2.format(ctnOf(m)/P)} per piece`:`${m.name} saved — add the piece rate to work out packing`);
-  ['eName','eCtn','ePc','ePk','eCat'].forEach(id=>$('#'+id).value='');delete $('#eCat').dataset.touched;manual={pc:false,pk:false};forceNew=false;target=null;
+  ['eName','eCtn','ePc','ePk','eCat','eSale'].forEach(id=>$('#'+id).value='');delete $('#eCat').dataset.touched;delete $('#eSale').dataset.touched;manual={pc:false,pk:false};forceNew=false;target=null;
   renderAll();liveEntry();$('#eName').focus();
   const row=document.querySelector(`#rlBody tr[data-k="${CSS.escape(k)}"]`);if(row)row.scrollIntoView({block:'nearest',behavior:'smooth'});
 });
@@ -1000,15 +1013,15 @@ $('#rlPdf').onclick=async()=>{
   const hd=await headerImage('rl',(brand.pcName?brand.pcName+' · ':'')+title,`${rows.length} products`);doc.addImage(hd.url,'PNG',M,8,W-2*M,hd.h);
   const usePh=$('#showPh').checked&&rows.some(r=>photos[r.k]);const body=[],imgs=[];let n=0,lastCat;
   rows.forEach(({k,m})=>{
-    if(so==='cat'&&m.cat!==lastCat){lastCat=m.cat;body.push([{content:(m.cat||'Other').toUpperCase(),colSpan:usePh?6:5,styles:{fillColor:[247,243,242],textColor:[158,15,24],fontStyle:'bold',fontSize:8.5,halign:'left'}}]);imgs.push(null)}
-    n++;const P=okP(m),c=ctnOf(m),p=pcOf(m);
-    const r=[String(n),m.name,P?`${P} pcs`:'—',c?nf2.format(c):'—',p?nf2.format(p):'—'];if(usePh)r.splice(1,0,'');
+    if(so==='cat'&&m.cat!==lastCat){lastCat=m.cat;body.push([{content:(m.cat||'Other').toUpperCase(),colSpan:usePh?8:7,styles:{fillColor:[247,243,242],textColor:[158,15,24],fontStyle:'bold',fontSize:8.5,halign:'left'}}]);imgs.push(null)}
+    n++;const P=okP(m),c=ctnOf(m),p=pcOf(m),sc=sCtnOf(m),sp=sPcOf(m);
+    const r=[String(n),m.name,P?`${P} pcs`:'—',c?nf2.format(c):'—',p?nf2.format(p):'—',sc?nf2.format(sc):'—',sp?nf2.format(sp):'—'];if(usePh)r.splice(1,0,'');
     body.push(r);imgs.push(photos[k]||null);
   });
-  const head=usePh?[['#','Photo','Product','Packing','Rate / Carton','Rate / Piece']]:[['#','Product','Packing','Rate / Carton','Rate / Piece']];
+  const head=usePh?[['#','Photo','Product','Packing','Purchase / Carton','Purchase / Piece','Sale / Carton','Sale / Piece']]:[['#','Product','Packing','Purchase / Carton','Purchase / Piece','Sale / Carton','Sale / Piece']];
   const o=usePh?1:0;const cs={0:{cellWidth:9,halign:'center',textColor:[110,100,104]}};
   if(usePh)cs[1]={cellWidth:19};
-  cs[1+o]={fontStyle:'bold'};cs[2+o]={cellWidth:22,halign:'right'};cs[3+o]={cellWidth:30,halign:'right',fontStyle:'bold',textColor:[158,15,24],fillColor:[253,240,240]};cs[4+o]={cellWidth:28,halign:'right',fontStyle:'bold'};
+  cs[1+o]={fontStyle:'bold'};cs[2+o]={cellWidth:19,halign:'right'};cs[3+o]={cellWidth:26,halign:'right',fontStyle:'bold',textColor:[158,15,24],fillColor:[253,240,240]};cs[4+o]={cellWidth:24,halign:'right',fontStyle:'bold'};cs[5+o]={cellWidth:26,halign:'right',fontStyle:'bold',textColor:[21,101,52],fillColor:[238,247,239]};cs[6+o]={cellWidth:24,halign:'right',fontStyle:'bold',textColor:[21,101,52]};
   doc.autoTable({startY:8+hd.h+3,head,body,margin:{left:M,right:M,bottom:16,top:14},theme:'grid',
     styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,valign:'middle',lineColor:[225,217,215],lineWidth:.2,textColor:[20,18,22]},
     headStyles:{fillColor:[20,18,22],textColor:255,fontStyle:'bold',fontSize:8.5},columnStyles:cs,
@@ -1027,10 +1040,33 @@ function endPrint(){document.querySelectorAll('.pkv').forEach(x=>x.remove())}
 window.addEventListener('beforeprint',prepPrint);window.addEventListener('afterprint',endPrint);
 $('#rlPrint').onclick=$('#srPrint').onclick=()=>{if(document.activeElement)document.activeElement.blur();prepPrint();if(layEdit)setLayEdit(false);requestAnimationFrame(()=>window.print())};
 $('#rlXls').onclick=()=>{
-  const aoa=[[brand.company||'Your Company'],[(brand.listTitle||'Rate List')+' · '+fmtDate(listDate())],[],['#','Product','Category','Packing (pcs/ctn)','Rate / Carton','Rate / Piece','Updated']];
-  listRows().forEach(({m},i)=>{const c=ctnOf(m),p=pcOf(m);aoa.push([i+1,m.name,m.cat||'',okP(m)||'',c?+c.toFixed(2):'',p?+p.toFixed(2):'',m.updated?fmtDate(m.updated):''])});
-  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:4},{wch:40},{wch:16},{wch:10},{wch:12},{wch:12},{wch:12}];
+  const aoa=[[brand.company||'Your Company'],[(brand.listTitle||'Rate List')+' · '+fmtDate(listDate())],[],['#','Product','Category','Packing (pcs/ctn)','Purchase / Carton','Purchase / Piece','Sale / Carton','Sale / Piece','Updated']];
+  listRows().forEach(({m},i)=>{const c=ctnOf(m),p=pcOf(m),sc=sCtnOf(m),sp=sPcOf(m);aoa.push([i+1,m.name,m.cat||'',okP(m)||'',c?+c.toFixed(2):'',p?+p.toFixed(2):'',sc?+sc.toFixed(2):'',sp?+sp.toFixed(2):'',m.updated?fmtDate(m.updated):''])});
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:4},{wch:40},{wch:16},{wch:10},{wch:13},{wch:13},{wch:12},{wch:12},{wch:12}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rate List');XLSX.writeFile(wb,`Rate-List-${listDate()}.xlsx`);
+};
+
+/* sale rates Fatima-Tech (Hussain Traders data) se la kar rate list mein lagana */
+$('#rlSaleSync').onclick=async()=>{
+  const btn=$('#rlSaleSync');btn.disabled=true;toast('Fatima-Tech se sale rates aa rahe hain…');
+  try{
+    const r=await fetch('https://fatimatech-d51d5-default-rtdb.asia-southeast1.firebasedatabase.app/ftErp/hussain-traders/data.json');
+    if(!r.ok)throw new Error('net');
+    const raw=await r.json();const db=typeof raw==='string'?JSON.parse(raw):raw;
+    const prods=(db.products||[]).filter(p=>p&&p.name);
+    if(!prods.length)throw new Error('empty');
+    let hit=0;const miss=[];
+    Object.values(master).forEach(m=>{
+      const k=keyOf(m.name);
+      let f=prods.find(p=>keyOf(p.name)===k)||null;
+      if(!f){let best=0;prods.forEach(p=>{const sc=dice(m.name,p.name);if(sc>best){best=sc;f=p}});if(best<0.55)f=null}
+      const sp=f?+(f.tradePc||f.wholesalePc||f.retailPc||0):0;
+      if(f&&sp>0){m.sRate=r2(sp);hit++}else miss.push(m.name);
+    });
+    saveMaster();renderList();
+    toast(hit?`Sale rates lag gaye: ${hit} products${miss.length?` · ${miss.length} nahi mile (${miss.slice(0,3).join(', ')}${miss.length>3?'…':''})`:''}`:'Koi sale rate nahi mila');
+  }catch(e){toast('Sale rates nahi aye — internet check karke dobara try karein')}
+  btn.disabled=false;
 };
 
 /* ================= CARTON CALCULATOR: cartons -> pieces + amount ================= */
